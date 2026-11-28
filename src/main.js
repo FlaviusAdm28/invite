@@ -627,11 +627,15 @@
     if (gate.triggered) nudgeSkip(); else startFilm();
   }
 
-  // "Ver mais" is an explicit request to read the invitation: it always goes there.
-  hero.querySelector('.cue').addEventListener('click', () => {
+  // "Desliza" is an explicit request to read the invitation: it always goes there,
+  // gliding down without writing #convite into the address — with it, a reload would
+  // open halfway down and skip the opening for good.
+  hero.querySelector('.cue').addEventListener('click', (e) => {
+    e.preventDefault();
     if (state.phase === 'intro' || state.phase === 'film') settle();
     openGate();
     removeGate();
+    document.getElementById('convite').scrollIntoView({ behavior: reduceMq.matches ? 'auto' : 'smooth', block: 'start' });
   });
 
   // Leaving the hero, hiding the tab or switching to reduced motion mid-run
@@ -750,7 +754,7 @@
       revealIo.unobserve(entry.target);
       if (--pending === 0) revealIo.disconnect();
     }
-  }, { rootMargin: '0px 0px -12% 0px' });
+  }, { rootMargin: '0px 0px -4% 0px' }); // as soon as a block shows: no empty frames while it arrives
   reveals.forEach((el) => revealIo.observe(el));
 
   // ───────── start ─────────
@@ -774,7 +778,8 @@
   // iPhone Safari: settle on the runway before anything else looks at the scroll position.
   if (!location.hash) {
     toRunway();
-    addEventListener('load', () => { if (scrollY < runway()) toRunway(); });
+    // (also when index.html dropped an old #convite, should the browser have jumped there)
+    addEventListener('load', () => { if (scrollY < runway() || window.__hashDropped) toRunway(); });
   }
   framedMq.addEventListener?.('change', () => { if (scrollY < innerHeight * 0.5) toRunway(); });
 

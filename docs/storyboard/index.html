@@ -1,0 +1,654 @@
+<title>Storyboard Raquel &amp; Flávio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Schibsted+Grotesk:wght@400;500;600&family=Jost:wght@300;400&display=swap">
+<style>
+/* Layout: the studio's storyboard form (Chapter One V5) — numbered states down the page,
+   phone frames on the left with a control that stands in for the scroll, notes on the right.
+   Deliberately one dark look, like the studio's own storyboards. */
+:root {
+  color-scheme: dark;
+  /* the room: Chapter One's stone and linen */
+  --ground: #1E1D1A;
+  --panel: #252320;
+  --rule: rgba(238, 232, 221, .12);
+  --linen: #EEE8DD;
+  --stone: #D8D0C2;
+  --muted: #A59D8F;
+  --brass: #B89F7B;
+  /* the invitation's own colours, used only inside the phone frames */
+  --i-charcoal: #141210;
+  --i-ivory: #f2ede4;
+  --i-ink: #1c1916;
+  --i-taupe: #8c7f70;
+  --i-taupe-soft: #b6aa9b;
+  --serif: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --jost: "Jost", "Helvetica Neue", Arial, sans-serif;
+  --curve: cubic-bezier(.2, .7, .2, 1);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--ground);
+  color: var(--linen);
+  font: 400 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 56px 96px;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.label {
+  font: 500 11px/1.4 var(--sans);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.muted { color: var(--muted); }
+a { color: var(--stone); }
+
+/* ── header ── */
+.head { display: grid; gap: 18px; max-width: 720px; }
+.head h1 { font-style: italic; font-weight: 300; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.04; }
+.head p { color: var(--stone); font-size: 16px; max-width: 62ch; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; font-size: 12px; color: var(--muted); }
+
+/* ── sections ── */
+.sec { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--rule); display: grid; gap: 22px; }
+.sec > h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-style: italic; font-weight: 300; }
+.lede { color: var(--stone); max-width: 68ch; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px; }
+.list { display: grid; gap: 14px; }
+.item { display: grid; gap: 4px; padding-left: 14px; border-left: 1px solid var(--rule); }
+.item b { font-weight: 500; color: var(--linen); }
+.item span { color: var(--muted); font-size: 14px; }
+.item.bad { border-left-color: rgba(205, 160, 120, .55); }
+
+/* ── the day, as light ── */
+.day { display: grid; grid-template-columns: 1.1fr .8fr 1.6fr 1.6fr .9fr; border-radius: 4px; overflow: hidden; border: 1px solid var(--rule); }
+.act { display: grid; align-content: space-between; gap: 18px; min-height: 230px; padding: 14px; min-width: 0; }
+.act h3 { font-size: 1.25rem; font-style: italic; }
+.act p { font-size: 12.5px; line-height: 1.45; }
+.thumbs { display: flex; gap: 6px; }
+.thumbs img { width: 46px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; }
+.act.sun { background: linear-gradient(160deg, #6b5136, #2b2620 70%); }
+.act.dark { background: var(--i-charcoal); }
+.act.lit { background: var(--i-ivory); color: var(--i-ink); }
+.act.lit .label { color: var(--i-taupe); }
+.act.night { background: #151618; }
+.act.end { background: var(--i-charcoal); }
+@media (max-width: 760px) { .day { grid-template-columns: 1fr 1fr; } .act.lit, .act.night { grid-column: span 2; } .act { min-height: 0; } }
+
+/* ── states ── */
+.state { margin-top: 64px; padding-top: 26px; border-top: 1px solid var(--rule); display: grid; gap: 20px; }
+.state-h { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.state-h .num { font: italic 300 2.2rem/1 var(--serif); color: var(--brass); min-width: 1.4em; }
+.state-h h2 { font-size: clamp(1.6rem, 3.6vw, 2.1rem); }
+.state-h .label { margin-left: auto; }
+.state-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .state-body { grid-template-columns: 1fr; } }
+.opts { display: flex; flex-wrap: wrap; gap: 28px 24px; }
+.notes { display: grid; gap: 14px; font-size: 14.5px; color: var(--stone); }
+.notes h4 { margin: 0; font: 500 11px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.notes p + h4 { margin-top: 6px; }
+.notes .why { color: var(--muted); font-size: 13.5px; }
+.notes em { font-family: var(--serif); font-size: 1.12em; }
+
+figure.opt { margin: 0; display: grid; gap: 10px; width: 220px; max-width: 100%; }
+figcaption { display: grid; gap: 3px; font-size: 13.5px; }
+figcaption b { font-weight: 600; color: var(--linen); }
+figcaption small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.pick { justify-self: start; font: 600 10px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ground); background: var(--brass); border-radius: 999px; padding: 5px 9px 4px; }
+.sugg { justify-self: start; font: 600 10px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); border: 1px solid var(--brass); border-radius: 999px; padding: 4px 9px; }
+.still { --p: 1; --t: 1; --u: 1; --v: 1; --w: 1; --x: 1; --y: 1; --z: 1; }
+.num-s { font: italic 300 1.5rem/1 var(--serif); color: var(--brass); }
+.desks { overflow-x: auto; padding-bottom: 6px; }
+figure.opt.opt-desk { width: 440px; max-width: none; flex: none; }
+.desk { position: relative; width: 440px; max-width: none; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; isolation: isolate; box-shadow: 0 0 0 1px var(--rule), 0 22px 40px -24px rgba(0, 0, 0, .7); color: var(--i-ivory); font-family: var(--jost); }
+.desk img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 12.5px; color: var(--muted); }
+.legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.now { justify-self: start; font: 500 10px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 9px; }
+
+.ctl { display: flex; align-items: center; gap: 10px; }
+/* Chapter One's glass (bar.css): blur with saturation, a diagonal sheen, a rim of light, a soft shadow */
+.glass {
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(6px) saturate(1.6) brightness(1.04) contrast(1.04);
+  backdrop-filter: blur(6px) saturate(1.6) brightness(1.04) contrast(1.04);
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .04) 28%, rgba(255, 255, 255, .02) 70%, rgba(255, 255, 255, .1) 100%),
+    rgba(22, 21, 19, .4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(255, 255, 255, .16), 0 10px 30px rgba(0, 0, 0, .16);
+  text-shadow: 0 1px 1px rgba(14, 12, 10, .55), 0 0 3px rgba(14, 12, 10, .45);
+}
+.step { min-height: 3.9em; font-size: 12.5px; line-height: 1.45; color: var(--brass); }
+.ctl input { flex: 1; min-width: 0; accent-color: var(--brass); }
+.play {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--rule); background: transparent; color: var(--linen);
+  font: 12px/1 var(--sans); cursor: pointer;
+}
+.play:focus-visible, .ctl input:focus-visible { outline: 1px solid var(--linen); outline-offset: 3px; }
+
+/* ── the phone frame (a 390 × 844 screen at 220 px: everything inside is set at that scale) ── */
+.phone {
+  position: relative;
+  width: 220px; max-width: 100%;
+  aspect-ratio: 390 / 844;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--i-charcoal);
+  box-shadow: 0 0 0 1px var(--rule), 0 22px 40px -24px rgba(0, 0, 0, .7);
+  color: var(--i-ivory);
+  font-family: var(--jost);
+}
+.phone .l { position: absolute; inset: 0; }
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.island { position: absolute; z-index: 9; top: 7px; left: 50%; width: 62px; height: 18px; margin-left: -31px; border-radius: 12px; background: #000; }
+.lit-bg { background: var(--i-ivory); color: var(--i-ink); }
+
+/* invitation type, at frame scale */
+.f-names { font: 300 23px/.95 var(--serif); text-align: right; }
+.f-names em { color: var(--i-taupe); font-size: .82em; }
+.f-date { font: 400 5.5px/1 var(--jost); letter-spacing: .38em; }
+.f-ital { font: italic 300 17px/1.22 var(--serif); }
+.f-lead { font: 300 17px/1.16 var(--serif); }
+.f-eyebrow { font: 400 5.6px/1 var(--jost); letter-spacing: .3em; text-transform: uppercase; color: var(--i-taupe); }
+.f-big { font: 300 38px/.95 var(--serif); }
+.f-small { font: 400 6.2px/1 var(--jost); letter-spacing: .3em; text-transform: uppercase; }
+.f-note { font: italic 300 12px/1.35 var(--serif); color: #6b5f52; }
+.mask { display: block; overflow: hidden; padding: .1em .1em .14em; margin: -.1em -.1em -.14em; }
+.mask > span { display: block; }
+
+/* the scene drives everything from --p (0 → 1, the scroll) and, per element, --t/--u/--v
+   (that element's own stretch of the scroll, eased with the site's curve) */
+[data-scene] { --p: 1; --t: 1; --u: 1; --v: 1; --w: 1; --x: 1; --y: 1; --z: 1; }
+</style>
+
+<div class="wrap">
+
+  <header class="head">
+    <p class="label">Raquel &amp; Flávio · 28.08.2027 · o percurso escolhido</p>
+    <h1>O percurso, de ponta a ponta</h1>
+    <p>Quatro ecrãs, e cada um é uma composição completa, do tamanho exato do ecrã: nunca é preciso deslizar dentro de um ecrã para ver o resto. Primeiro os quatro ecrãs parados, no telemóvel e no computador; depois as passagens entre eles, cada uma num telemóvel com o controlo a fazer de scroll.</p>
+    <div class="status"><span class="chip">Base: v3 (branch <code>v3</code>)</span><span class="chip">28 de novembro de 2026</span><span class="chip">Sem código alterado</span></div>
+    <div class="legend"><span><span class="pick">Escolhida</span> o que escolheste</span><span><span class="sugg">Sugestão</span> o que sugiro, por aprovar</span><span><span class="now">Fica como está</span> sem alteração</span></div>
+  </header>
+
+  <!-- ─────────────── the four screens ─────────────── -->
+  <section class="sec" aria-labelledby="four">
+    <h2 id="four">A página em quatro ecrãs</h2>
+    <p class="lede">A regra: uma composição, um ecrã. Hoje o "Save the date" ocupa mais de um ecrã (os nomes ficam abaixo) e a nota e o rodapé são faixas soltas. Na proposta, o "Save the date" junta o texto, a fotografia, os nomes e a data num só ecrã; a nota "em breve" passa para o vidro do fim, que também faz de rodapé.</p>
+    <p class="label">No telemóvel</p>
+    <div class="opts screens">
+        <figure class="opt">
+          <div class="phone still">
+            <div class="island"></div>
+              <div class="l"><img src="img/main-bw.jpg" alt="A capa: Raquel e Flávio abraçados."></div>
+              <div style="position:absolute; top:12%; right:12px; display:grid; justify-items:end; gap:7px">
+                <div class="f-names" style="color: var(--i-ink)">Raquel<br><em>&amp;</em> Flávio</div>
+                <div class="f-date" style="color: var(--i-ink)">28.08.2027</div>
+              </div>
+              <div style="position:absolute; left:0; right:0; bottom:6%; text-shadow: 0 1px 2px rgba(0,0,0,.5)">
+                <div style="display:grid; justify-items:center; gap:4px; margin-bottom:10px">
+                  <div class="f-small" style="font-size:5.4px; text-decoration: underline; text-underline-offset: 3px">◦ Ativar movimento</div>
+                  <div style="font: italic 400 9.5px/1.2 var(--serif); text-align:center">Mantém o dedo na fotografia<br>para a ver a cores</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:0 13px" class="f-small"><span>↺ Rever</span><span>Desliza |</span></div>
+              </div>
+          </div>
+          <figcaption><span class="num-s">1</span><b>A capa</b><small>Depois do vídeo: a fotografia, os nomes e, em baixo, os controlos.</small></figcaption>
+        </figure>
+        <figure class="opt">
+          <div class="phone still">
+            <div class="island"></div>
+              <div class="l" style="display:grid; place-items:center; text-align:center; padding:0 24px">
+                <div style="display:grid; gap:12px" class="f-ital"><span>Há dias que se tornam memórias.</span><span style="color: var(--i-taupe-soft)">E memórias que ficam para sempre.</span></div>
+              </div>
+          </div>
+          <figcaption><span class="num-s">2</span><b>As memórias</b><small>As duas frases, sozinhas no escuro.</small></figcaption>
+        </figure>
+        <figure class="opt">
+          <div class="phone still" style="background: var(--i-ivory)">
+            <div class="island"></div>
+              <div class="l lit-bg">
+                <div style="position:absolute; top:9%; left:13px; right:13px">
+                  <div class="f-eyebrow">Save the date</div>
+                  <div style="display:grid; margin-top:10px">
+                    <span class="mask f-ital" style="color: var(--i-taupe)"><span>Guardem esta data.</span></span>
+                    <span class="mask f-lead" style="margin-top:4px"><span>Vamos casar,</span></span>
+                    <span class="mask f-lead"><span>e não imaginamos</span></span>
+                    <span class="mask f-lead"><span>este dia sem vocês.</span></span>
+                  </div>
+                </div>
+                <div style="position:absolute; right:0; top:39%; bottom:10%; width:58%; overflow:hidden; background:#e4ddd1">
+                  <img src="img/156.jpg" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás." style="object-position: 34% 50%">
+                </div>
+                <div style="position:absolute; left:13px; bottom:10%; display:grid; justify-items:start">
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span>Raquel</span></span>
+                  <span class="mask" style="font: italic 300 15px/1 var(--serif); color: var(--i-taupe); padding-left:13px"><span>&amp;</span></span>
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span>Flávio</span></span>
+                  <span class="f-small" style="margin-top:10px; color: var(--i-ink); font-size:5.4px; line-height:1.5"><span>28 de agosto<br>de 2027</span></span>
+                </div>
+              </div>
+          </div>
+          <figcaption><span class="num-s">3</span><b>Save the date</b><small>O texto em cima; a fotografia encostada à margem direita; os nomes ao lado, com a data.</small></figcaption>
+        </figure>
+        <figure class="opt">
+          <div class="phone still">
+            <div class="island"></div>
+              <div class="l"><img src="img/114.jpg" alt="Raquel e Flávio numa encosta ao fim da tarde, com a serra ao fundo." style="object-position: 50% 42%"></div>
+              <div style="position:absolute; left:12px; right:12px; bottom:18px">
+                <div class="glass" style="display:grid; justify-items:center; gap:6px; padding:15px 14px 13px; color: var(--i-ivory); text-align:center">
+                  <div style="font: 300 27px/1 var(--serif)">R <em style="color: var(--i-taupe-soft); font-size:.8em">&amp;</em> F</div>
+                  <div class="f-date">28.08.2027</div>
+                  <div style="width:30px; height:1px; background: rgba(242,237,228,.35); margin:4px 0 2px"></div>
+                  <div style="font: italic 300 9.5px/1.35 var(--serif); max-width: 86%">Local, horário e confirmação de presença serão partilhados em breve.</div>
+                  <div class="f-small" style="font-size:4.4px; opacity:.72; margin-top:2px">Fotografia — Helder Couto</div>
+                </div>
+              </div>
+          </div>
+          <figcaption><span class="num-s">4</span><b>O fim</b><small>A última fotografia, de ponta a ponta, e o vidro: R &amp; F, a data, a nota e o crédito.</small></figcaption>
+        </figure>
+    </div>
+    <p class="label" style="margin-top:8px">No computador</p>
+    <div class="opts desks">
+        <figure class="opt opt-desk">
+          <div class="desk" style="background: var(--i-charcoal)">
+            <div style="position:absolute; right:5%; top:6%; bottom:6%; aspect-ratio: 2 / 3; overflow:hidden"><img src="img/main-bw.jpg" alt="A capa, numa moldura à direita."></div>
+            <div style="position:absolute; left:9%; bottom:22%; color: var(--i-ivory)">
+              <div style="font: 300 38px/.9 var(--serif)">Raquel<br><span style="padding-left:.9em"><em style="color: var(--i-taupe-soft); font-size:.8em">&amp;</em> Flávio</span></div>
+              <div class="f-date" style="margin-top:10px; font-size:5px">28.08.2027</div>
+            </div>
+            <div class="f-small" style="position:absolute; left:9%; bottom:7%; font-size:4.6px; color: var(--i-taupe-soft); display:flex; gap:40px"><span>↺ Rever</span><span>Desliza</span></div>
+          </div>
+          <figcaption><span class="num-s">1</span><b>A capa</b></figcaption>
+        </figure>
+        <figure class="opt opt-desk">
+          <div class="desk" style="background: var(--i-charcoal); display:grid; place-items:center; text-align:center">
+            <div style="display:grid; gap:10px; font: italic 300 19px/1.2 var(--serif); color: var(--i-ivory)"><span>Há dias que se tornam memórias.</span><span style="color: var(--i-taupe-soft)">E memórias que ficam para sempre.</span></div>
+          </div>
+          <figcaption><span class="num-s">2</span><b>As memórias</b></figcaption>
+        </figure>
+        <figure class="opt opt-desk">
+          <div class="desk lit-bg">
+            <div style="position:absolute; left:9%; top:11%">
+              <div class="f-eyebrow" style="font-size:4px">Save the date</div>
+              <div style="margin-top:7px; font: italic 300 15px/1.15 var(--serif); color: var(--i-taupe)">Guardem esta data.</div>
+              <div style="margin-top:3px; font: 300 15px/1.15 var(--serif)">Vamos casar,<br>e não imaginamos<br>este dia sem vocês.</div>
+            </div>
+            <div style="position:absolute; left:9%; bottom:11%">
+              <div style="font: 300 34px/.9 var(--serif)">Raquel<br><span style="padding-left:.5em"><em style="color: var(--i-taupe); font-size:.62em">&amp;</em> Flávio</span></div>
+              <div class="f-small" style="margin-top:9px; font-size:4.2px; color: var(--i-ink)">28 de agosto de 2027</div>
+            </div>
+            <div style="position:absolute; right:0; top:8%; bottom:8%; width:38%; overflow:hidden"><img src="img/156.jpg" alt="A fotografia do save the date, encostada à margem direita." style="object-position: 34% 50%"></div>
+          </div>
+          <figcaption><span class="num-s">3</span><b>Save the date</b></figcaption>
+        </figure>
+        <figure class="opt opt-desk">
+          <div class="desk" style="background: var(--i-charcoal)">
+            <div style="position:absolute; left:50%; top:6%; bottom:6%; aspect-ratio: 2 / 3; transform: translateX(-50%); overflow:hidden"><img src="img/114.jpg" alt="A última fotografia, ao centro, à altura do ecrã."></div>
+            <div style="position:absolute; left:50%; bottom:11%; width:30%; transform: translateX(-50%)">
+                <div class="glass" style="display:grid; justify-items:center; gap:4px; padding:10px 10px 9px; color: var(--i-ivory); text-align:center">
+                  <div style="font: 300 19px/1 var(--serif)">R <em style="color: var(--i-taupe-soft); font-size:.8em">&amp;</em> F</div>
+                  <div class="f-date">28.08.2027</div>
+                  <div style="width:30px; height:1px; background: rgba(242,237,228,.35); margin:4px 0 2px"></div>
+                  <div style="font: italic 300 6.5px/1.35 var(--serif); max-width: 86%">Local, horário e confirmação de presença serão partilhados em breve.</div>
+                  <div class="f-small" style="font-size:4.4px; opacity:.72; margin-top:2px">Fotografia — Helder Couto</div>
+                </div></div>
+          </div>
+          <figcaption><span class="num-s">4</span><b>O fim</b></figcaption>
+        </figure>
+    </div>
+    <div class="two">
+      <div class="list">
+        <div class="item"><b>Porquê esta composição no "Save the date"</b><span>Lê-se em diagonal: o texto em cima à esquerda, a fotografia em baixo à direita, os nomes a fechar à esquerda, ao lado dela. É assimétrica, como o teu studio prefere, e os nomes mantêm o tamanho grande: <em>a escala é moeda</em>.</span></div>
+        <div class="item"><b>O fim também é o rodapé</b><span>R &amp; F, a data, a nota de "em breve" e o crédito do fotógrafo ficam juntos no vidro, sobre a última fotografia. Deixa de haver faixas soltas depois dela.</span></div>
+      </div>
+      <div class="list">
+        <div class="item"><b>Cabe em qualquer telemóvel</b><span>Cada ecrã tem a altura do ecrã visível. A fotografia é a parte que estica ou encolhe (corta-se, nunca se deforma), e o texto ajusta-se pela altura. Para confirmar nos tamanhos de 320 × 640 a 430 × 932, como no studio.</span></div>
+        <div class="item"><b>No computador</b><span>A mesma ordem, na composição emoldurada da capa: a fotografia numa moldura, o texto ao lado. No fim, a fotografia fica ao centro, à altura do ecrã, com o vidro sobre ela.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 0 ─────────────── -->
+  <section class="state" aria-labelledby="s0">
+    <div class="state-h"><span class="num">0</span><h2 id="s0">A abertura e o vídeo</h2><span class="label">Fica como está</span></div>
+    <div class="state-body">
+      <div class="opts">
+        <figure class="opt" data-scene data-steps='[[0,"1 · A fotografia aparece a cores"],[0.18,"2 · Passa a preto e branco; os nomes sobem"],[0.5,"3 · “Toca para ver o nosso vídeo”"],[0.74,"4 · Um toque: o vídeo, com som"]]'>
+          <div class="phone">
+            <div class="island"></div>
+            <div class="l"><img src="img/main-bw.jpg" alt=""></div>
+            <div class="l" data-t=".14,.5" style="opacity: calc(1 - var(--t))"><img src="img/main.jpg" alt="A capa a cores, ao pôr do sol: Raquel e Flávio abraçados."></div>
+            <div style="position:absolute; top:12%; right:12px; display:grid; justify-items:end; gap:7px">
+              <span class="mask f-names" style="color: var(--i-ink)"><span data-u=".2,.42" style="transform: translateY(calc((1 - var(--u)) * 108%))">Raquel</span></span>
+              <span class="mask f-names" style="color: var(--i-ink)"><span data-u=".26,.48" style="transform: translateY(calc((1 - var(--u)) * 108%))"><em>&amp;</em> Flávio</span></span>
+              <span class="f-date" data-v=".36,.5" style="color: var(--i-ink); opacity: var(--v)">28.08.2027</span>
+            </div>
+            <div data-w=".46,.56" data-x=".72,.8" style="position:absolute; left:0; right:0; bottom:13%; text-align:center; opacity: calc(var(--w) - var(--x)); font: italic 400 11px/1.2 var(--serif); color: var(--i-ivory); text-shadow: 0 1px 2px rgba(0,0,0,.5)">Toca para ver o nosso vídeo<div style="width:22px; height:1px; margin:6px auto 0; background: currentColor"></div></div>
+            <div class="l" data-y=".74,.9" style="opacity: var(--y)">
+              <img src="img/film.jpg" alt="O vídeo: as mãos dos dois, entrelaçadas.">
+              <div class="f-small" style="position:absolute; left:13px; bottom:6%; text-shadow: 0 1px 2px rgba(0,0,0,.6)">Saltar → <span style="letter-spacing:0">🔈︎</span></div>
+            </div>
+          </div>
+          <div class="ctl"><button class="play" type="button" aria-label="Ver a abertura">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Tempo da abertura"></div>
+          <p class="step" aria-live="polite"></p>
+          <figcaption><span class="now">Fica como está</span><b>A abertura e o vídeo</b><small>A fotografia a cores passa a preto e branco, os nomes sobem, e aparece "Toca para ver o nosso vídeo". Um toque abre o vídeo, com som. Aqui o controlo faz de tempo, não de scroll.</small></figcaption>
+        </figure>
+      </div>
+      <div class="notes">
+        <h4>O que se vê</h4>
+        <p>A capa a cores passa a preto e branco enquanto os nomes sobem; aparece "Toca para ver o nosso vídeo", e um toque abre o vídeo, com som. No fim, a capa volta (ecrã 1).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 1 ─────────────── -->
+  <section class="state" aria-labelledby="s1">
+    <div class="state-h"><span class="num">1</span><h2 id="s1">Da capa às memórias</h2><span class="label">Ecrã 1 → ecrã 2</span></div>
+    <div class="state-body">
+      <div class="opts">
+        <figure class="opt" data-scene data-steps='[[0,"1 · O vídeo acaba e apaga-se"],[0.1,"2 · A capa volta, com “Desliza”"],[0.2,"3 · Deslizas: a capa escurece e sobe; as frases sobem com a página"],[0.56,"4 · As frases ao centro: no ecrã, só elas e o escuro"],[0.7,"5 · Continuas: o claro do “Save the date” sobe"]]'>
+          <div class="phone">
+            <div class="island"></div>
+            <div class="l" data-w=".2,.56" data-x=".7,1" style="transform: translateY(calc(var(--w) * -100% + var(--x) * -100%))">
+              <div class="l" style="overflow:hidden">
+                <img src="img/main-bw.jpg" alt="A capa: Raquel e Flávio abraçados." style="transform: translateY(calc(var(--w) * 30%)) scale(1.02)">
+                <div class="l" style="background: var(--i-charcoal); opacity: calc(var(--w) * .95)"></div>
+                <div style="position:absolute; top:12%; right:12px; opacity: calc(1 - var(--w) * 1.6); transform: translateY(calc(var(--w) * -14px))">
+                  <div class="f-names" style="color: var(--i-ink)">Raquel<br><em>&amp;</em> Flávio</div>
+                </div>
+                <div data-z=".1,.18" style="position:absolute; left:0; right:0; bottom:6%; opacity: max(0, calc(var(--z) - var(--w) * 5)); text-shadow: 0 1px 2px rgba(0,0,0,.5)">
+                  <div style="display:grid; justify-items:center; gap:4px; margin-bottom:10px">
+                    <div class="f-small" style="font-size:5.4px; text-decoration: underline; text-underline-offset: 3px">◦ Ativar movimento</div>
+                    <div style="font: italic 400 9.5px/1.2 var(--serif); text-align:center">Mantém o dedo na fotografia<br>para a ver a cores</div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; padding:0 13px" class="f-small"><span>↺ Rever</span><span>Desliza |</span></div>
+                </div>
+              </div>
+              <div class="l" style="top:100%; bottom:auto; height:100%; background: var(--i-charcoal); display:grid; place-items:center; text-align:center; padding:0 24px">
+                <div style="display:grid; gap:12px" class="f-ital">
+                  <span class="mask"><span data-t=".3,.48" style="transform: translateY(calc((1 - var(--t)) * 105%))">Há dias que se tornam memórias.</span></span>
+                  <span class="mask"><span data-u=".38,.56" style="color: var(--i-taupe-soft); transform: translateY(calc((1 - var(--u)) * 105%))">E memórias que ficam para sempre.</span></span>
+                </div>
+              </div>
+              <div class="l lit-bg" style="top:200%; bottom:auto; height:100%">
+                <div style="position:absolute; top:10%; left:13px; right:13px; display:grid">
+                  <div class="f-eyebrow" style="margin-bottom:9px">Save the date</div>
+                  <div class="f-ital" style="color: var(--i-taupe); margin-bottom:4px">Guardem esta data.</div>
+                  <div class="f-lead">Vamos casar,<br>e não imaginamos<br>este dia sem vocês.</div>
+                </div>
+              </div>
+            </div>
+            <div class="l" data-y="0,.1" style="opacity: calc(1 - var(--y)); z-index:6">
+              <img src="img/film.jpg" alt="O vídeo: as mãos dos dois, entrelaçadas.">
+              <div class="f-small" style="position:absolute; left:13px; bottom:6%; text-shadow: 0 1px 2px rgba(0,0,0,.6)">Saltar →</div>
+            </div>
+          </div>
+          <div class="ctl"><button class="play" type="button" aria-label="Ver a passagem">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Scroll da passagem 1, Como está hoje, em ecrã inteiro"></div>
+          <p class="step" aria-live="polite"></p>
+          <figcaption><span class="pick">Escolhida</span><b>Como está hoje, em ecrã inteiro</b><small>As frases sobem e passam, nada fica preso, e a secção das memórias ocupa o ecrã inteiro: com as frases ao centro, não se vê mais nada.</small></figcaption>
+        </figure>
+      </div>
+      <div class="notes">
+        <h4>O que escolheste</h4>
+        <p>Como está hoje: ao deslizar, a capa escurece até ao escuro, e as frases sobem e seguem caminho. A secção das memórias passa a ocupar o ecrã inteiro: com as frases ao centro, não se vê mais nada.</p>
+        <h4>Técnica</h4>
+        <p class="why">Só a altura da secção muda (60% → 100% do ecrã).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 2 ─────────────── -->
+  <section class="state" aria-labelledby="s2">
+    <div class="state-h"><span class="num">2</span><h2 id="s2">Das memórias ao "Save the date"</h2><span class="label">Ecrã 2 → ecrã 3</span></div>
+    <div class="state-body">
+      <div class="opts">
+        <figure class="opt" data-scene data-steps='[[0,"1 · As memórias, em ecrã inteiro"],[0.12,"2 · Deslizas: o ecrã do “Save the date” sobe"],[0.2,"3 · Enquanto sobe, o texto entra linha a linha"],[0.32,"4 · A fotografia abre a partir da margem direita"],[0.46,"5 · Os nomes sobem e a data assenta"],[0.66,"6 · O ecrã chega ao lugar: a composição inteira, num só ecrã"]]'>
+          <div class="phone">
+            <div class="island"></div>
+            <div class="l" data-y=".12,.66" style="transform: translateY(calc(var(--y) * -100%))">
+              <div class="l" style="background: var(--i-charcoal)">
+              <div class="l" style="display:grid; place-items:center; text-align:center; padding:0 24px">
+                <div style="display:grid; gap:12px" class="f-ital"><span>Há dias que se tornam memórias.</span><span style="color: var(--i-taupe-soft)">E memórias que ficam para sempre.</span></div>
+              </div>
+              </div>
+              <div class="l" style="top:100%; bottom:auto; height:100%">
+              <div class="l lit-bg">
+                <div style="position:absolute; top:9%; left:13px; right:13px">
+                  <div class="f-eyebrow" data-t=".18,.34" style="opacity: var(--t)">Save the date</div>
+                  <div style="display:grid; margin-top:10px">
+                    <span class="mask f-ital" style="color: var(--i-taupe)"><span data-t=".2,.38" style="transform: translateY(calc((1 - var(--t)) * 108%))">Guardem esta data.</span></span>
+                    <span class="mask f-lead" style="margin-top:4px"><span data-u=".23,.41" style="transform: translateY(calc((1 - var(--u)) * 108%))">Vamos casar,</span></span>
+                    <span class="mask f-lead"><span data-u=".26,.44" style="transform: translateY(calc((1 - var(--u)) * 108%))">e não imaginamos</span></span>
+                    <span class="mask f-lead"><span data-u=".29,.47" style="transform: translateY(calc((1 - var(--u)) * 108%))">este dia sem vocês.</span></span>
+                  </div>
+                </div>
+                <div data-x=".3,.62" style="position:absolute; right:0; top:39%; bottom:10%; width:58%; overflow:hidden; background:#e4ddd1; clip-path: inset(0 0 0 calc(100% * (1 - var(--x))))">
+                  <img src="img/156.jpg" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás." style="transform: translateX(calc((1 - var(--x)) * 14%)) scale(calc(1.06 - .06 * var(--x))); object-position: 34% 50%">
+                </div>
+                <div style="position:absolute; left:13px; bottom:10%; display:grid; justify-items:start">
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span data-v=".44,.6" style="transform: translateY(calc((1 - var(--v)) * 108%))">Raquel</span></span>
+                  <span class="mask" style="font: italic 300 15px/1 var(--serif); color: var(--i-taupe); padding-left:13px"><span data-v=".48,.64" style="transform: translateY(calc((1 - var(--v)) * 108%))">&amp;</span></span>
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span data-w=".5,.66" style="transform: translateY(calc((1 - var(--w)) * 108%))">Flávio</span></span>
+                  <span class="f-small" style="margin-top:10px; color: var(--i-ink); font-size:5.4px; line-height:1.5"><span data-z=".56,.7" style="opacity: var(--z); display:block">28 de agosto<br>de 2027</span></span>
+                </div>
+              </div>
+              </div>
+            </div>
+          </div>
+          <div class="ctl"><button class="play" type="button" aria-label="Ver a passagem">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Scroll da passagem 2"></div>
+          <p class="step" aria-live="polite"></p>
+          <figcaption><span class="pick">Escolhida</span><b>Scroll normal · abre a partir da margem</b><small>A página desce normalmente, e tudo entra enquanto o ecrã sobe: o texto linha a linha, a fotografia a abrir da margem direita, os nomes. Quando o ecrã chega ao lugar, está tudo lá, num só ecrã.</small></figcaption>
+        </figure>
+      </div>
+      <div class="notes">
+        <h4>O que se vê</h4>
+        <p>Scroll normal. O ecrã do "Save the date" sobe, e tudo entra enquanto ele sobe: o texto linha a linha, a fotografia a abrir da margem direita (o gesto é horizontal e o scroll vertical, por isso sente-se), e os nomes. Quando o ecrã chega ao lugar, a composição está completa.</p>
+        <h4>Técnica</h4>
+        <p class="why">Animações ligadas à entrada de cada elemento no ecrã, em CSS: <code>transform</code>, opacidade e o <code>clip-path</code> da fotografia. A composição é uma grelha com a fotografia na linha que estica, para caber sempre num ecrã. Com "Reduzir movimento": tudo já no lugar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 3 ─────────────── -->
+  <section class="state" aria-labelledby="s3">
+    <div class="state-h"><span class="num">3</span><h2 id="s3">Do "Save the date" ao fim</h2><span class="label">Ecrã 3 → ecrã 4</span></div>
+    <div class="state-body">
+      <div class="opts">
+        <figure class="opt" data-scene data-steps='[[0,"1 · O “Save the date”, num ecrã"],[0.1,"2 · Deslizas: a página levanta-se e destapa a última fotografia"],[0.6,"3 · A fotografia fica, de ponta a ponta"],[0.66,"4 · Sobe o vidro: R & F, a data, a nota e o crédito"]]'>
+          <div class="phone">
+            <div class="island"></div>
+              <div class="l"><img src="img/114.jpg" alt="Raquel e Flávio numa encosta ao fim da tarde, com a serra ao fundo." style="object-position: 50% 42%"></div>
+              <div data-u=".66,.92" style="position:absolute; left:12px; right:12px; bottom:18px; opacity: var(--u); transform: translateY(calc((1 - var(--u)) * 26px))">
+                <div class="glass" style="display:grid; justify-items:center; gap:6px; padding:15px 14px 13px; color: var(--i-ivory); text-align:center">
+                  <div style="font: 300 27px/1 var(--serif)">R <em style="color: var(--i-taupe-soft); font-size:.8em">&amp;</em> F</div>
+                  <div class="f-date">28.08.2027</div>
+                  <div style="width:30px; height:1px; background: rgba(242,237,228,.35); margin:4px 0 2px"></div>
+                  <div style="font: italic 300 9.5px/1.35 var(--serif); max-width: 86%">Local, horário e confirmação de presença serão partilhados em breve.</div>
+                  <div class="f-small" style="font-size:4.4px; opacity:.72; margin-top:2px">Fotografia — Helder Couto</div>
+                </div>
+              </div>
+            <div class="l" data-t=".1,.6" style="transform: translateY(calc(var(--t) * -100%)); box-shadow: 0 18px 30px rgba(0,0,0,.4)">
+              <div class="l lit-bg">
+                <div style="position:absolute; top:9%; left:13px; right:13px">
+                  <div class="f-eyebrow">Save the date</div>
+                  <div style="display:grid; margin-top:10px">
+                    <span class="mask f-ital" style="color: var(--i-taupe)"><span>Guardem esta data.</span></span>
+                    <span class="mask f-lead" style="margin-top:4px"><span>Vamos casar,</span></span>
+                    <span class="mask f-lead"><span>e não imaginamos</span></span>
+                    <span class="mask f-lead"><span>este dia sem vocês.</span></span>
+                  </div>
+                </div>
+                <div style="position:absolute; right:0; top:39%; bottom:10%; width:58%; overflow:hidden; background:#e4ddd1">
+                  <img src="img/156.jpg" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás." style="object-position: 34% 50%">
+                </div>
+                <div style="position:absolute; left:13px; bottom:10%; display:grid; justify-items:start">
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span>Raquel</span></span>
+                  <span class="mask" style="font: italic 300 15px/1 var(--serif); color: var(--i-taupe); padding-left:13px"><span>&amp;</span></span>
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span>Flávio</span></span>
+                  <span class="f-small" style="margin-top:10px; color: var(--i-ink); font-size:5.4px; line-height:1.5"><span>28 de agosto<br>de 2027</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ctl"><button class="play" type="button" aria-label="Ver a passagem">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Scroll da passagem 3"></div>
+          <p class="step" aria-live="polite"></p>
+          <figcaption><span class="pick">Escolhida</span><b>A página levanta-se · o fim em vidro</b><small>O ecrã do "Save the date" levanta-se inteiro e destapa a última fotografia. Depois sobe o vidro, com R &amp; F, a data, a nota de "em breve" e o crédito.</small></figcaption>
+        </figure>
+        <figure class="opt" data-scene data-steps='[[0,"1 · O “Save the date”, num ecrã"],[0.1,"2 · Deslizas: a página levanta-se e destapa a última fotografia"],[0.6,"3 · A fotografia fica, de ponta a ponta"],[0.66,"4 · Sobe o vidro: R & F, a data, a nota e o crédito, e “Rever o vídeo”"]]'>
+          <div class="phone">
+            <div class="island"></div>
+              <div class="l"><img src="img/114.jpg" alt="Raquel e Flávio numa encosta ao fim da tarde, com a serra ao fundo." style="object-position: 50% 42%"></div>
+              <div data-u=".66,.92" style="position:absolute; left:12px; right:12px; bottom:18px; opacity: var(--u); transform: translateY(calc((1 - var(--u)) * 26px))">
+                <div class="glass" style="display:grid; justify-items:center; gap:6px; padding:15px 14px 13px; color: var(--i-ivory); text-align:center">
+                  <div style="font: 300 27px/1 var(--serif)">R <em style="color: var(--i-taupe-soft); font-size:.8em">&amp;</em> F</div>
+                  <div class="f-date">28.08.2027</div>
+                  <div style="width:30px; height:1px; background: rgba(242,237,228,.35); margin:4px 0 2px"></div>
+                  <div style="font: italic 300 9.5px/1.35 var(--serif); max-width: 86%">Local, horário e confirmação de presença serão partilhados em breve.</div>
+                  <div class="f-small" style="font-size:4.4px; opacity:.72; margin-top:2px">Fotografia — Helder Couto</div>
+                  <div class="f-small" style="font-size:5.2px; margin-top:5px; padding-top:7px; border-top:1px solid rgba(242,237,228,.22); width:70%">↺ Rever o vídeo</div>
+                </div>
+              </div>
+            <div class="l" data-t=".1,.6" style="transform: translateY(calc(var(--t) * -100%)); box-shadow: 0 18px 30px rgba(0,0,0,.4)">
+              <div class="l lit-bg">
+                <div style="position:absolute; top:9%; left:13px; right:13px">
+                  <div class="f-eyebrow">Save the date</div>
+                  <div style="display:grid; margin-top:10px">
+                    <span class="mask f-ital" style="color: var(--i-taupe)"><span>Guardem esta data.</span></span>
+                    <span class="mask f-lead" style="margin-top:4px"><span>Vamos casar,</span></span>
+                    <span class="mask f-lead"><span>e não imaginamos</span></span>
+                    <span class="mask f-lead"><span>este dia sem vocês.</span></span>
+                  </div>
+                </div>
+                <div style="position:absolute; right:0; top:39%; bottom:10%; width:58%; overflow:hidden; background:#e4ddd1">
+                  <img src="img/156.jpg" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás." style="object-position: 34% 50%">
+                </div>
+                <div style="position:absolute; left:13px; bottom:10%; display:grid; justify-items:start">
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span>Raquel</span></span>
+                  <span class="mask" style="font: italic 300 15px/1 var(--serif); color: var(--i-taupe); padding-left:13px"><span>&amp;</span></span>
+                  <span class="mask" style="font: 300 23px/.95 var(--serif)"><span>Flávio</span></span>
+                  <span class="f-small" style="margin-top:10px; color: var(--i-ink); font-size:5.4px; line-height:1.5"><span>28 de agosto<br>de 2027</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ctl"><button class="play" type="button" aria-label="Ver a passagem">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Scroll da passagem 3, sugestão"></div>
+          <p class="step" aria-live="polite"></p>
+          <figcaption><span class="sugg">Sugestão</span><b>O mesmo vidro, com "Rever o vídeo"</b><small>Igual, com uma linha discreta no fundo do vidro: "↺ Rever o vídeo". O percurso fecha onde começou.</small></figcaption>
+        </figure>
+      </div>
+      <div class="notes">
+        <h4>O que escolheste</h4>
+        <p>A página levanta-se: o ecrã do "Save the date" sobe inteiro e destapa a última fotografia, que estava por baixo, presa. Depois sobe o vidro, com R &amp; F, a data, a nota e o crédito. É o último ecrã e o fim da página.</p>
+        <h4>Sugestão: "Rever o vídeo" no vidro</h4>
+        <p class="why">Uma linha discreta no fundo do vidro. Um toque leva ao topo e toca o vídeo inteiro: o percurso fecha onde começou.</p>
+        <h4>Técnica e custo</h4>
+        <p class="why">A fotografia presa (<code>sticky</code>) por baixo do ecrã 3, e o vidro com <code>backdrop-filter</code>, a receita da barra do Chapter One. É o gesto mais caro: medir no Xiaomi. Sem suporte para o desfoque, um véu escuro translúcido.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── suggestions / to build ─────────────── -->
+  <section class="sec" aria-labelledby="dec">
+    <h2 id="dec">Para construir</h2>
+    <div class="two">
+      <div class="list">
+        <p class="label">Escolhido</p>
+        <div class="item"><b>Quatro ecrãs, um ecrã cada</b><span>Capa · memórias · save the date · fim.</span></div>
+        <div class="item"><b>0 · Abertura e vídeo</b><span>Ficam como estão.</span></div>
+        <div class="item"><b>1 · Memórias</b><span>Como estão hoje, em ecrã inteiro.</span></div>
+        <div class="item"><b>2 · Save the date</b><span>Scroll normal; a fotografia abre a partir da margem; tudo num ecrã.</span></div>
+        <div class="item"><b>3 · O fim</b><span>A página levanta-se; o fim num vidro.</span></div>
+      </div>
+      <div class="list">
+        <p class="label">Por confirmar</p>
+        <div class="item"><b>A composição do "Save the date"</b><span>Texto em cima, fotografia à direita, nomes à esquerda (proposta nova).</span></div>
+        <div class="item"><b>A nota "em breve" e o crédito no vidro</b><span>Deixam de ter secção própria (proposta nova).</span></div>
+        <div class="item"><b>"Rever o vídeo" no vidro</b><span>Sim ou não.</span></div>
+        <div class="item"><b>A linha do "Desliza" para ao fim de três vezes</b><span>O "Toca para ver…" continua a flutuar, porque espera um toque. Sim ou não.</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// Each [data-scene] is driven by one number, --p (0 → 1, the scroll). Elements with
+// data-t / data-u / data-v="start,end" get their own eased stretch of it (--t, --u, --v),
+// with the site's curve. The ▶ plays the whole passage once; the slider scrubs it.
+(() => {
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scenes = [...document.querySelectorAll('[data-scene]')];
+
+  scenes.forEach((scene) => {
+    const range = scene.querySelector('input[type=range]');
+    const play = scene.querySelector('.play');
+    const parts = [...scene.querySelectorAll('[data-t],[data-u],[data-v],[data-w],[data-x],[data-y],[data-z]')];
+    const steps = scene.dataset.steps ? JSON.parse(scene.dataset.steps) : null;
+    const stepEl = scene.querySelector('.step');
+    let raf = 0;
+
+    const set = (p) => {
+      scene.style.setProperty('--p', p.toFixed(4));
+      if (steps && stepEl) {
+        let label = steps[0][1];
+        for (const [at, text] of steps) if (p >= at) label = text;
+        if (stepEl.textContent !== label) stepEl.textContent = label;
+      }
+      parts.forEach((el) => {
+        for (const k of ['t', 'u', 'v', 'w', 'x', 'y', 'z']) {
+          const seg = el.dataset[k];
+          if (!seg) continue;
+          const [a, b] = seg.split(',').map(Number);
+          const x = Math.min(1, Math.max(0, (p - a) / (b - a)));
+          el.style.setProperty('--' + k, ease(x).toFixed(4));
+        }
+      });
+    };
+
+    const run = () => {
+      cancelAnimationFrame(raf);
+      const t0 = performance.now(), dur = scene.dataset.steps ? 7000 : 3400;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        range.value = Math.round(p * 1000);
+        set(p);
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    range.addEventListener('input', () => { cancelAnimationFrame(raf); set(range.value / 1000); });
+    play.addEventListener('click', run);
+    set(range.value / 1000);
+    scene._run = run;
+  });
+
+  // Each passage plays once by itself the first time it comes into view (never with reduced motion).
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        e.target._run();
+      });
+    }, { threshold: 0.6 });
+    scenes.forEach((s) => io.observe(s));
+  }
+})();
+</script>
