@@ -13,6 +13,8 @@ HTML, CSS e JavaScript sem dependências: `index.html`, `src/styles.css`, `src/m
 
 Regra: uma composição, um ecrã.
 
+A linha ao lado do "Desliza" mexe sempre, depois do primeiro vídeo.
+
 ## As cenas presas (`html.pinned`)
 
 `main.js` põe `pinned` quando o browser suporta animações ligadas ao scroll e não há "Reduzir movimento".

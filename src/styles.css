@@ -612,15 +612,9 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   box-shadow: 0 1px 1px rgba(14, 12, 10, .5);
   transform-origin: top;
 }
-/* After the first film the line flows down three times, then rests, drawn: interface
-   motion resolves (the studio's rule). It starts with the controls, not at page load. */
-.hero[data-watched="yes"] .cue::after {
-  animation: cue 2.6s var(--ease-soft) 3, cue-settle 1s var(--ease-out) 7.8s forwards;
-}
-@keyframes cue-settle {
-  from { transform: scaleY(0); transform-origin: top; }
-  to { transform: scaleY(1); transform-origin: top; }
-}
+/* After the first film the line flows down, and goes on: a small sign that there is more below,
+   whenever the visitor is back at the cover (it stopped after three; it read as broken). */
+.hero[data-watched="yes"] .cue::after { animation: cue 2.6s var(--ease-soft) infinite; }
 @keyframes cue {
   0% { transform: scaleY(0); }
   45% { transform: scaleY(1); transform-origin: top; }

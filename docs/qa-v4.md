@@ -66,6 +66,7 @@
 - **D1:** sem efeito: o vidro saiu.
 - **D2:** o "Desliza" fica escondido durante qualquer vídeo.
 - **D3:** ver o vídeo outra vez repõe as entradas.
+- **D6:** a linha do "Desliza" mexe sempre (antes parava ao fim de três vezes).
 - **D5:** scroll em vez de cenas (o protótipo `?cenas` fica de lado).
 - **D4:** passagem 2A (a memória ganha imagem) e fim 3D (no céu, fotografia 335, sem o crédito; a nota fica por agora).
 
