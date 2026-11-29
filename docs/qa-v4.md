@@ -27,7 +27,7 @@
 | Chrome no Mac | Janela visível, roda/trackpad/cliques reais | **34/34** |
 | Chrome no Mac | Sem janela, input CDP | **34/34** |
 | Tamanhos (11, de 320×640 a 1920×1080, incluindo telemóvel deitado) | Chrome, emulação | 0 problemas |
-| Xiaomi (Chrome Android) | Toques reais via CDP (28 nov) | **20/20**, ~73–75 fps na passagem com o vidro. **Não repetido a 29:** o telemóvel não estava ligado. No Android a CSS final é equivalente (`--bleed`, `--under` e `--run` são 0; o corte do fim é só no iPhone), mas o B5 mudou (ver abaixo) |
+| Xiaomi (Chrome Android) | Toques reais via CDP, capturas do ecrã real, fps | **20/20.** Passagem com o vidro: ~72 fps, 0 fotogramas lentos. O fim fica igual ao de 28 nov (o degradê é só no iPhone); no "Rever" só "Saltar" e o som (D2) |
 
 A bateria antiga do simulador (scroll por código) continua 11/13: as 2 falhas são do teste (um `.click()` por código não é um gesto, e o convite recusa, bem, um vídeo sem som). Os toques reais cobrem esse caminho.
 
@@ -55,7 +55,6 @@ A bateria antiga do simulador (scroll por código) continua 11/13: as 2 falhas s
 ## Por fazer
 
 - **No iPhone real:** confirmar o B6 (as faixas debaixo da pílula, o chão escuro no fim), o som com um toque, a ilha e a pílula.
-- **Xiaomi:** repetir a bateria quando estiver ligado (`adb devices`), sobretudo o B5 (que no telemóvel só afeta o toque, que não mudou) e a fluidez.
 
 ## Ferramentas de teste (fora do projeto)
 
@@ -64,7 +63,7 @@ Na pasta da sessão de 29 nov (`scratchpad/`):
 - `e2e/chrome.js` — Chrome numa janela visível com input real;
 - `e2e/chrome-headless.js` — Chrome sem janela;
 - `e2e/safari.js` — Safari do Mac, janela nova, input real;
-- `e2e/xiaomi.js` — Xiaomi;
+- `e2e/xiaomi.js` — Xiaomi (antes: `adb reverse tcp:5173 tcp:5173`, `adb forward tcp:9223 localabstract:chrome_devtools_remote` e um separador do convite aberto no Chrome do telemóvel);
 - `e2e/ios.js` — simulador do iPhone, scroll por código;
 - `b6/ios-touch.js` — simulador do iPhone com toques reais (precisa do Device Hub aberto e do `simtouch` a correr);
 - `b6/b6.js`, `b6/rm-end.js` — medição das faixas do B6 (normal e com "Reduzir movimento");
