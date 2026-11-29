@@ -104,30 +104,36 @@
 </header>
 
 <main>
-  <section class="intertitle" aria-label="Prólogo">
-    <!-- Entrances as the page is scrolled (main.js adds .is-in; styles.css): rise = lines
-         come up from behind an edge, as the names do in the opening; photo = the frame
-         unveils from below; rule = a hairline draws; fade = small type; .follow = small
-         type that comes in after its heading. --i staggers the lines of a group. -->
+  <!-- Four screens, one composition each, never taller than the screen: the cover above,
+       this prologue, the save the date and the end.
+       Entrances as the page is scrolled (main.js adds .is-in; styles.css): rise = lines
+       come up from behind an edge, as the names do in the opening; photo = the frame
+       opens from the right margin; fade = small type; .follow = small type that comes in
+       after its heading. --i staggers the lines of a group. -->
+  <section class="intertitle" id="memorias" aria-label="Prólogo">
     <p class="intertitle__text" data-reveal="rise">
       <span class="rise"><span>Há dias que se tornam memórias.</span></span>
       <span class="rise" style="--i:4"><span>E memórias que ficam para sempre.</span></span>
     </p>
   </section>
 
+  <!-- The save the date and the end are one passage: as the page goes on, this screen
+       lifts away and the last photograph is already underneath it (styles.css, .finale). -->
   <section class="invite" id="convite" aria-labelledby="invite-title">
-    <p class="eyebrow" data-reveal="fade">Save the date</p>
-    <p class="invite__lead" id="invite-title" data-reveal="rise">
-      <span class="rise invite__lead-open" style="--i:1"><span>Guardem esta data.</span></span>
-      <span class="rise" style="--i:3"><span>Vamos casar,</span></span>
-      <span class="rise" style="--i:4"><span>e não imaginamos</span></span>
-      <span class="rise" style="--i:5"><span>este dia sem vocês.</span></span>
-    </p>
+    <div class="invite__text">
+      <p class="eyebrow" data-reveal="fade">Save the date</p>
+      <p class="invite__lead" id="invite-title" data-reveal="rise">
+        <span class="rise invite__lead-open" style="--i:1"><span>Guardem esta data.</span></span>
+        <span class="rise" style="--i:3"><span>Vamos casar,</span></span>
+        <span class="rise" style="--i:4"><span>e não imaginamos</span></span>
+        <span class="rise" style="--i:5"><span>este dia sem vocês.</span></span>
+      </p>
+    </div>
 
     <figure class="invite__photo" data-reveal="photo">
       <img src="media/web/156-1080.jpg"
            srcset="media/web/156-720.jpg 720w, media/web/156-1080.jpg 1080w"
-           sizes="(min-width: 900px) 34vw, 80vw" width="1080" height="1618"
+           sizes="(min-aspect-ratio: 4/5) 40vw, 56vw" width="1080" height="1618"
            loading="lazy" decoding="async" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás, desfocado.">
     </figure>
 
@@ -137,57 +143,62 @@
         <span class="rise" style="--i:2"><em>&amp;</em></span>
         <span class="rise names__last" style="--i:3"><span>Flávio</span></span>
       </p>
-      <p class="invite__date follow" style="--i:6"><time datetime="2027-08-28">28 de agosto de 2027</time></p>
+      <p class="invite__date follow" style="--i:6"><time datetime="2027-08-28"><span>28 de agosto</span> <span>de 2027</span></time></p>
     </div>
   </section>
 
+  <!-- The end, which is also the footer: the last photograph, and in a pane of glass the
+       monogram, the date, the note, the credit and a way back to the film. -->
+  <section class="finale" aria-label="Raquel &amp; Flávio, 28.08.2027">
+    <div class="finale__stage">
+      <figure class="finale__photo">
+        <img src="media/web/114-1080.jpg"
+             srcset="media/web/114-720.jpg 720w, media/web/114-1080.jpg 1080w"
+             sizes="(min-aspect-ratio: 4/5) 59vh, 100vw" width="1080" height="1618"
+             loading="lazy" decoding="async" alt="Raquel e Flávio numa encosta ao fim da tarde, com a serra ao fundo.">
+      </figure>
+    </div>
+    <footer class="finale__glass">
+      <p class="finale__mark">R <em>&amp;</em> F</p>
+      <p class="finale__date"><time datetime="2027-08-28">28.08.2027</time></p>
+      <p class="finale__note">Local, horário e confirmação de presença serão partilhados em breve.</p>
+      <p class="finale__credit">Fotografia — Helder Couto</p>
+      <button class="finale__replay" type="button" hidden>Rever o vídeo</button>
+    </footer>
+  </section>
+
   <!--
-    Detalhes do casamento. Cada secção está pronta mas oculta (atributo `hidden`).
-    Quando os dados estiverem definidos: preencher o conteúdo e remover `hidden`,
-    e retirar a nota "em breve" abaixo.
+    Detalhes do casamento, prontos mas ocultos. Quando os dados estiverem definidos:
+    preencher o conteúdo e decidir onde entram (a regra: uma composição, um ecrã), e
+    retirar a nota "em breve" do vidro do fim.
   -->
-  <section class="details" aria-label="Informações">
-    <article class="detail" hidden>
+  <section class="details" aria-label="Informações" hidden>
+    <article class="detail">
       <h2 class="detail__title">Cerimónia</h2>
       <p class="detail__body"><!-- Local --></p>
       <p class="detail__meta"><!-- Horário --></p>
     </article>
-    <article class="detail" hidden>
+    <article class="detail">
       <h2 class="detail__title">Celebração</h2>
       <p class="detail__body"><!-- Local --></p>
       <p class="detail__meta"><!-- Horário --></p>
     </article>
-    <article class="detail" hidden>
+    <article class="detail">
       <h2 class="detail__title">Como chegar</h2>
       <p class="detail__body"><!-- Indicações de acesso --></p>
       <a class="detail__link" href="#"><!-- Abrir no mapa --></a>
     </article>
-    <article class="detail" hidden>
+    <article class="detail">
       <h2 class="detail__title">Confirmação de presença</h2>
       <p class="detail__body"><!-- Data limite / instruções --></p>
       <a class="detail__link" href="#"><!-- Confirmar --></a>
     </article>
-    <article class="detail" hidden>
+    <article class="detail">
       <h2 class="detail__title">Informações</h2>
       <p class="detail__body"><!-- Notas para os convidados --></p>
     </article>
-
-    <p class="details__soon" data-reveal="rule">Local, horário e confirmação de presença serão partilhados em breve.</p>
   </section>
-
-  <figure class="coda" data-reveal="photo">
-    <img src="media/web/114-1080.jpg"
-         srcset="media/web/114-720.jpg 720w, media/web/114-1080.jpg 1080w"
-         sizes="(min-width: 900px) 40vw, 100vw" width="1080" height="1618"
-         loading="lazy" decoding="async" alt="Raquel e Flávio numa encosta ao fim da tarde, com a serra ao fundo.">
-  </figure>
 </main>
-
-<footer class="footer" data-reveal="rise">
-  <p class="footer__mark"><span class="rise"><span>R <em>&amp;</em> F</span></span></p>
-  <p class="footer__date follow" style="--i:3">28.08.2027</p>
-  <p class="footer__credit follow" style="--i:6">Fotografia — Helder Couto</p>
-</footer>
 
 </body>
 </html>

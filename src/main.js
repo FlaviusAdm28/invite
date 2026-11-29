@@ -51,7 +51,14 @@
 
   const PULL_TOUCH = 130; // px of downward drag at the very top
   const PULL_WHEEL = 340; // accumulated upward wheel delta at the very top
-  const TOP_DWELL = 450; // ms the page must already rest at the top
+  const TOP_DWELL = 450; // ms the page must already rest at the top (a finger's pull)
+  // A wheel or trackpad pull needs a real pause: a fast return to the top with a few strokes
+  // (and a trackpad's momentum, still arriving after the page has stopped at the top) would
+  // otherwise count its last stroke as a pull and play the film with sound (QA v4, B5). So a
+  // pull counts only after two seconds with no scrolling at all, at the top. One second was
+  // not enough: real trackpad flicks about a second apart, still going up past the top, played
+  // the film (visible Chrome, real macOS input). A deliberate pull comes from a page at rest.
+  const WHEEL_DWELL = 2000;
   const COOLDOWN = 1200; // ms after a run before a replay can be triggered
 
   const REEL_LEAD = 1.1; // s before the end the film dissolves into the cover (its music has faded by then)
@@ -458,8 +465,8 @@
     else topSince = Infinity;
   }, { passive: true });
 
-  const canArm = () => state.phase === 'settled' && atTop()
-    && now() - topSince > TOP_DWELL && now() - state.endedAt > COOLDOWN;
+  const canArm = (dwell = TOP_DWELL) => state.phase === 'settled' && atTop()
+    && now() - topSince > dwell && now() - state.endedAt > COOLDOWN;
 
   function showPull(p) {
     if (p > 0.06) {
@@ -508,7 +515,7 @@
   let wheel = { acc: 0, last: 0, armed: false, idle: 0 };
   addEventListener('wheel', (e) => {
     const t = now();
-    if (t - wheel.last > 240) wheel = { acc: 0, last: t, armed: canArm(), idle: 0 };
+    if (t - wheel.last > 240) wheel = { acc: 0, last: t, armed: canArm(WHEEL_DWELL) && t - wheel.last > WHEEL_DWELL, idle: 0 };
     wheel.last = t;
     clearTimeout(wheel.idle);
     if (!wheel.armed) return;
@@ -540,10 +547,15 @@
   const forwardKeys = new Set(['ArrowDown', 'PageDown', 'End', ' ', 'Spacebar']);
 
   const HIT_LABEL = hit.getAttribute('aria-label');
+  // While the page is held for the film, what lies below the cover can be neither scrolled to
+  // nor reached with Tab: otherwise the keyboard jumped to "Rever o vídeo" at the very end,
+  // carrying the page past the gate (QA v4, B4).
+  const below = document.querySelector('main');
 
   function closeGate() {
     gate.closed = true;
     root.classList.add('is-gated');
+    if (below) below.inert = true;
     hit.setAttribute('aria-label', 'Ver o nosso vídeo');
     addEventListener('wheel', onGateWheel, nonPassive);
     addEventListener('touchstart', onGateTouchStart, { passive: true });
@@ -558,6 +570,7 @@
     gate.closed = false;
     gate.draining = true;
     root.classList.remove('is-gated');
+    if (below) below.inert = false;
     hit.setAttribute('aria-label', HIT_LABEL);
     drainLater();
   }
@@ -627,16 +640,45 @@
     if (gate.triggered) nudgeSkip(); else startFilm();
   }
 
-  // "Desliza" is an explicit request to read the invitation: it always goes there,
-  // gliding down without writing #convite into the address — with it, a reload would
-  // open halfway down and skip the opening for good.
+  // "Desliza" takes the visitor on to the next screen, the prologue, gliding down without
+  // writing a #hash into the address — with one, a reload would open halfway down and
+  // skip the opening for good. (Its href, #convite, is only for a page without script.)
   hero.querySelector('.cue').addEventListener('click', (e) => {
     e.preventDefault();
     if (state.phase === 'intro' || state.phase === 'film') settle();
     openGate();
     removeGate();
-    document.getElementById('convite').scrollIntoView({ behavior: reduceMq.matches ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('memorias').scrollIntoView({ behavior: reduceMq.matches ? 'auto' : 'smooth', block: 'start' });
   });
+
+  // "Rever o vídeo", in the glass at the end: a cut back to the cover, and the full film
+  // starts inside this same tap — the only way a browser lets it start with sound.
+  const finaleReplay = document.querySelector('.finale__replay');
+  if (finaleReplay) {
+    finaleReplay.hidden = false;
+    finaleReplay.addEventListener('click', () => {
+      scrollTo({ top: runway(), left: 0, behavior: 'instant' });
+      if (state.phase !== 'settled') settle();
+      state.endedAt = 0;
+      replay();
+    });
+  }
+
+  // Android Chrome's bars are opaque: they follow the screen under them — the dark of the
+  // cover, the prologue and the end, the linen of the save the date. (Safari 26 tints from
+  // the page itself and ignores this; older iOS Safari tints its status bar with it.)
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const sheet = document.querySelector('.invite');
+  let themeRaf = 0;
+  const followTheme = () => {
+    themeRaf = 0;
+    const r = sheet.getBoundingClientRect();
+    const want = r.top <= 1 && r.bottom > 1 ? '#f2ede4' : '#141210';
+    if (themeMeta.content !== want) themeMeta.content = want;
+  };
+  if (themeMeta && sheet) {
+    addEventListener('scroll', () => { if (!themeRaf) themeRaf = requestAnimationFrame(followTheme); }, { passive: true });
+  }
 
   // Leaving the hero, hiding the tab or switching to reduced motion mid-run
   // resolves the sequence instead of letting it play unseen.
