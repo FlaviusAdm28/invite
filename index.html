@@ -34,6 +34,8 @@
   <script src="src/main.js" defer></script>
 </head>
 <body>
+<!-- On iPhone Safari (portrait) this is what scrolls, and the document stays still (styles.css). -->
+<div class="scroller">
 
 <header class="hero" data-phase="loading" data-colour="on" data-hint="hidden" data-watched="no">
   <div class="stage">
@@ -110,67 +112,77 @@
        come up from behind an edge, as the names do in the opening; photo = the frame
        opens from the right margin; fade = small type; .follow = small type that comes in
        after its heading. --i staggers the lines of a group. -->
-  <section class="intertitle" id="memorias" aria-label="Prólogo">
-    <p class="intertitle__text" data-reveal="rise">
-      <span class="rise"><span>Há dias que se tornam memórias.</span></span>
-      <span class="rise" style="--i:4"><span>E memórias que ficam para sempre.</span></span>
-    </p>
-  </section>
+  <!-- The prologue and the save the date are one held screen (styles.css, .pinned): behind the
+       two phrases the photograph rises out of the dark, fills the screen, and draws back to
+       its place on the page, where the words come in around it. Without scroll-linked
+       animations, or with reduced motion, they are two screens in the flow. -->
+  <div class="passage" id="memorias">
+    <div class="passage__stage">
+      <section class="intertitle" aria-label="Prólogo">
+        <p class="intertitle__text" data-reveal="rise">
+          <span class="rise"><span>Há dias que se tornam memórias.</span></span>
+          <span class="rise" style="--i:4"><span>E memórias que ficam para sempre.</span></span>
+        </p>
+      </section>
 
-  <!-- The save the date and the end are one passage: as the page goes on, this screen
-       lifts away and the last photograph is already underneath it (styles.css, .finale). -->
-  <section class="invite" id="convite" aria-labelledby="invite-title">
-    <div class="invite__text">
-      <p class="eyebrow" data-reveal="fade">Save the date</p>
-      <p class="invite__lead" id="invite-title" data-reveal="rise">
-        <span class="rise invite__lead-open" style="--i:1"><span>Guardem esta data.</span></span>
-        <span class="rise" style="--i:3"><span>Vamos casar,</span></span>
-        <span class="rise" style="--i:4"><span>e não imaginamos</span></span>
-        <span class="rise" style="--i:5"><span>este dia sem vocês.</span></span>
-      </p>
+      <section class="invite" id="convite" aria-labelledby="invite-title" data-cued="cue-invite">
+        <div class="invite__text">
+          <p class="eyebrow" data-reveal="fade">Save the date</p>
+          <p class="invite__lead" id="invite-title" data-reveal="rise">
+            <span class="rise invite__lead-open" style="--i:1"><span>Guardem esta data.</span></span>
+            <span class="rise" style="--i:3"><span>Vamos casar,</span></span>
+            <span class="rise" style="--i:4"><span>e não imaginamos</span></span>
+            <span class="rise" style="--i:5"><span>este dia sem vocês.</span></span>
+          </p>
+        </div>
+
+        <figure class="invite__photo" data-reveal="photo">
+          <div class="shot156">
+            <img src="media/web/156-1080.jpg"
+                 srcset="media/web/156-720.jpg 720w, media/web/156-1080.jpg 1080w, media/web/156-1440.jpg 1440w"
+                 sizes="(min-aspect-ratio: 4/5) 100vw, 70vh" width="1080" height="1618"
+                 loading="lazy" decoding="async" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás, desfocado.">
+          </div>
+        </figure>
+
+        <div class="invite__names" data-reveal="rise">
+          <p class="names names--invite">
+            <span class="rise"><span>Raquel</span></span>
+            <span class="rise" style="--i:2"><em>&amp;</em></span>
+            <span class="rise names__last" style="--i:3"><span>Flávio</span></span>
+          </p>
+          <p class="invite__date follow" style="--i:6"><time datetime="2027-08-28"><span>28 de agosto</span> <span>de 2027</span></time></p>
+        </div>
+      </section>
     </div>
+    <span class="passage__cue" id="cue-invite" aria-hidden="true"></span>
+  </div>
 
-    <figure class="invite__photo" data-reveal="photo">
-      <img src="media/web/156-1080.jpg"
-           srcset="media/web/156-720.jpg 720w, media/web/156-1080.jpg 1080w"
-           sizes="(min-aspect-ratio: 4/5) 40vw, 56vw" width="1080" height="1618"
-           loading="lazy" decoding="async" alt="Raquel de perfil, de olhos fechados, com uma touca de renda; Flávio atrás, desfocado.">
-    </figure>
-
-    <div class="invite__names" data-reveal="rise">
-      <p class="names names--invite">
-        <span class="rise"><span>Raquel</span></span>
-        <span class="rise" style="--i:2"><em>&amp;</em></span>
-        <span class="rise names__last" style="--i:3"><span>Flávio</span></span>
-      </p>
-      <p class="invite__date follow" style="--i:6"><time datetime="2027-08-28"><span>28 de agosto</span> <span>de 2027</span></time></p>
-    </div>
-  </section>
-
-  <!-- The end, which is also the footer: the last photograph, and in a pane of glass the
-       monogram, the date, the note, the credit and a way back to the film. -->
-  <section class="finale" aria-label="Raquel &amp; Flávio, 28.08.2027">
+  <!-- The end, which is also the footer: as the page lifts, the last photograph is already
+       there, still; when it is alone the words come in by themselves, in its black sky. They
+       are held with the photograph: nothing here follows the finger. -->
+  <section class="finale" aria-label="Raquel &amp; Flávio, 28.08.2027" data-cued="cue-finale">
     <div class="finale__stage">
       <figure class="finale__photo">
-        <img src="media/web/114-1080.jpg"
-             srcset="media/web/114-720.jpg 720w, media/web/114-1080.jpg 1080w"
-             sizes="(min-aspect-ratio: 4/5) 59vh, 100vw" width="1080" height="1618"
-             loading="lazy" decoding="async" alt="Raquel e Flávio numa encosta ao fim da tarde, com a serra ao fundo.">
+        <img src="media/web/335-1080.jpg"
+             srcset="media/web/335-720.jpg 720w, media/web/335-1080.jpg 1080w, media/web/335-1440.jpg 1440w"
+             sizes="(min-aspect-ratio: 4/5) 59vh, 70vh" width="1080" height="1618"
+             loading="lazy" decoding="async" alt="Raquel e Flávio de costas, de mãos dadas, a atravessar uma passadeira à noite.">
       </figure>
+      <div class="finale__words" data-reveal="rise">
+        <p class="finale__mark"><span class="rise"><span>R <em>&amp;</em> F</span></span></p>
+        <p class="finale__date follow" style="--i:5"><time datetime="2027-08-28">28.08.2027</time></p>
+        <p class="finale__note follow" style="--i:9">Local, horário e confirmação de presença serão partilhados em breve.</p>
+      </div>
+      <p class="finale__foot" data-reveal="fade"><button class="finale__replay" type="button" hidden>Rever o vídeo</button></p>
     </div>
-    <footer class="finale__glass">
-      <p class="finale__mark">R <em>&amp;</em> F</p>
-      <p class="finale__date"><time datetime="2027-08-28">28.08.2027</time></p>
-      <p class="finale__note">Local, horário e confirmação de presença serão partilhados em breve.</p>
-      <p class="finale__credit">Fotografia — Helder Couto</p>
-      <button class="finale__replay" type="button" hidden>Rever o vídeo</button>
-    </footer>
+    <span class="finale__cue" id="cue-finale" aria-hidden="true"></span>
   </section>
 
   <!--
     Detalhes do casamento, prontos mas ocultos. Quando os dados estiverem definidos:
     preencher o conteúdo e decidir onde entram (a regra: uma composição, um ecrã), e
-    retirar a nota "em breve" do vidro do fim.
+    retirar a nota "em breve" do fim.
   -->
   <section class="details" aria-label="Informações" hidden>
     <article class="detail">
@@ -199,6 +211,7 @@
     </article>
   </section>
 </main>
+</div>
 
 </body>
 </html>

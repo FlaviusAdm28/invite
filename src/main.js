@@ -51,7 +51,9 @@
 
   const PULL_TOUCH = 130; // px of downward drag at the very top
   const PULL_WHEEL = 340; // accumulated upward wheel delta at the very top
-  const TOP_DWELL = 450; // ms the page must already rest at the top (a finger's pull)
+  // A finger's pull: the page at rest at the top, and no finger on it, for this long. With less,
+  // a fast return to the top in several flicks ended as a pull, and the film (iPhone, 29 Nov).
+  const TOP_DWELL = 1200; // ms
   // A wheel or trackpad pull needs a real pause: a fast return to the top with a few strokes
   // (and a trackpad's momentum, still arriving after the page has stopped at the top) would
   // otherwise count its last stroke as a pull and play the film with sound (QA v4, B5). So a
@@ -84,12 +86,19 @@
 
   const now = () => performance.now();
 
-  // iPhone Safari: how far down the page rests at its top (styles.css --run), so the
-  // photograph runs on behind the status bar. Zero everywhere else.
-  const runway = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--run')) || 0;
-  function toRunway(smooth) {
-    const r = runway();
-    if (Math.abs(scrollY - r) > 1) scrollTo({ top: r, left: 0, behavior: smooth ? 'smooth' : 'instant' });
+  // What scrolls: the document, or, on iPhone Safari in portrait, .scroller, over a document that
+  // stays parked --run px down (styles.css). Everything below asks here, never the window.
+  const scroller = document.querySelector('.scroller');
+  const inner = () => !!scroller && document.documentElement.classList.contains('ios-bleed') && !framedMq.matches;
+  const scrolled = () => (inner() ? scroller.scrollTop : scrollY);
+  function scrollPage(top, smooth) {
+    (inner() ? scroller : window).scrollTo({ top, left: 0, behavior: smooth ? 'smooth' : 'instant' });
+  }
+  const onScroll = (fn) => addEventListener('scroll', fn, { passive: true, capture: true }); // (the scroller's do not bubble)
+  function park() {
+    if (!inner()) return;
+    const run = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--run')) || 0;
+    if (Math.abs(scrollY - run) > 1) scrollTo({ top: run, left: 0, behavior: 'instant' });
   }
 
   function setPhase(phase) {
@@ -457,14 +466,13 @@
   // Deliberate pull at the top of the page. Normal scrolling is never captured:
   // listeners are passive and only gestures that *start* while the page has
   // been resting at the top count — momentum from scrolling back up does not.
-  // "At the top": resting on the runway (or above it), allowing for a stray fraction
-  // of a pixel (Chrome on Android leaves one).
-  const atTop = () => scrollY < runway() + 2;
+  // "At the top" allows for a stray fraction of a pixel (Chrome on Android leaves one).
+  const atTop = () => scrolled() < 2;
   let topSince = atTop() ? now() : Infinity;
-  addEventListener('scroll', () => {
+  onScroll(() => {
     if (atTop()) { if (topSince === Infinity) topSince = now(); }
     else topSince = Infinity;
-  }, { passive: true });
+  });
 
   const canArm = (dwell = TOP_DWELL) => state.phase === 'settled' && atTop()
     && now() - topSince > dwell && now() - state.endedAt > COOLDOWN;
@@ -479,44 +487,33 @@
     }
   }
 
-  // Scrolled up into the runway (a pull at the top, say): once the finger is off and
-  // the page has come to rest, ease back so the photograph sits where it belongs.
+  // iPhone: a tap on the clock sends the document, not the scroller, to its top. It is parked
+  // again once it rests, never against a finger or momentum, and the page goes up in its place.
   let fingers = 0;
-  let snapIdle = 0;
+  let parkIdle = 0;
   const countFingers = (e) => { fingers = e.touches.length; };
   ['touchstart', 'touchend', 'touchcancel'].forEach((type) => addEventListener(type, countFingers, { passive: true, capture: true }));
-  addEventListener('scroll', () => {
-    clearTimeout(snapIdle);
-    snapIdle = setTimeout(() => { if (!fingers && scrollY < runway() - 1) toRunway(true); }, 220);
-  }, { passive: true });
-
-  // iPhone: above the runway Safari has nothing to show behind the status bar but black. So a
-  // finger pulling down at the top never drags the page into it — the pull to replay reads the
-  // finger, not the page, and the page holds — and momentum carrying the page up past the
-  // runway stops on it at once, before a strip of black shows (QA v4, B8). Only where there is
-  // a runway, and the non-passive listener only while the page rests at the top.
-  const pin = { on: false, y: null };
-  const onPinMove = (e) => {
-    if (pin.y == null || !e.cancelable || e.touches.length !== 1) return;
-    if (e.touches[0].clientY > pin.y) e.preventDefault();
-  };
-  function pinTop() {
-    const want = runway() > 0 && atTop();
-    if (want === pin.on) return;
-    pin.on = want;
-    if (want) addEventListener('touchmove', onPinMove, { passive: false });
-    else removeEventListener('touchmove', onPinMove, { passive: false });
+  // Safari's own glide to the top undoes a park made while it runs, without a word: so it is
+  // looked at again until it has held.
+  function parkSoon(tries) {
+    clearTimeout(parkIdle);
+    parkIdle = setTimeout(() => {
+      if (!inner() || fingers) return;
+      const toTop = scrollY < 2 && state.phase === 'settled' && !gate.closed;
+      park();
+      if (toTop && !atTop()) scrollPage(0, !reduceMq.matches);
+      if (tries > 1) parkSoon(tries - 1);
+    }, 300);
   }
-  addEventListener('touchstart', (e) => { pin.y = pin.on && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('scroll', () => {
-    pinTop();
-    if (!fingers && runway() > 0 && scrollY < runway() - 1 && state.phase !== 'loading') toRunway(false);
-  }, { passive: true });
-  pinTop();
+  onScroll((e) => { if (inner() && e.target !== scroller) parkSoon(6); });
+  addEventListener('touchend', () => { if (inner()) parkSoon(1); }, { passive: true });
 
   let touch = null;
+  let liftedAt = -Infinity; // when the last finger left the screen
+  ['touchend', 'touchcancel'].forEach((type) => addEventListener(type, () => { liftedAt = now(); }, { passive: true }));
   addEventListener('touchstart', (e) => {
     touch = e.touches.length === 1 && canArm()
+      && now() - liftedAt > TOP_DWELL
       ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0 }
       : null;
   }, { passive: true });
@@ -673,7 +670,7 @@
     if (state.phase === 'intro' || state.phase === 'film') settle();
     openGate();
     removeGate();
-    document.getElementById('memorias').scrollIntoView({ behavior: reduceMq.matches ? 'auto' : 'smooth', block: 'start' });
+    scrollPage(document.getElementById('memorias').offsetTop, !reduceMq.matches); // (scrollIntoView would move the parked document too)
   });
 
   // "Rever o vídeo", in the glass at the end: a cut back to the cover, and the full film
@@ -682,7 +679,7 @@
   if (finaleReplay) {
     finaleReplay.hidden = false;
     finaleReplay.addEventListener('click', () => {
-      scrollTo({ top: runway(), left: 0, behavior: 'instant' });
+      scrollPage(0);
       if (state.phase !== 'settled') settle();
       state.endedAt = 0;
       replay();
@@ -694,15 +691,19 @@
   // the page itself and ignores this; older iOS Safari tints its status bar with it.)
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const sheet = document.querySelector('.invite');
+  const passage = document.querySelector('.passage');
   let themeRaf = 0;
   const followTheme = () => {
     themeRaf = 0;
     const r = sheet.getBoundingClientRect();
-    const want = r.top <= 1 && r.bottom > 1 ? '#f2ede4' : '#141210';
+    // in the held passage the linen is there only once the photograph has drawn back
+    const lit = !root.classList.contains('pinned')
+      || -passage.getBoundingClientRect().top > (passage.offsetHeight - sheet.offsetHeight) * 0.72;
+    const want = lit && r.top <= 1 && r.bottom > 1 ? '#f2ede4' : '#141210';
     if (themeMeta.content !== want) themeMeta.content = want;
   };
   if (themeMeta && sheet) {
-    addEventListener('scroll', () => { if (!themeRaf) themeRaf = requestAnimationFrame(followTheme); }, { passive: true });
+    onScroll(() => { if (!themeRaf) themeRaf = requestAnimationFrame(followTheme); });
   }
 
   // Leaving the hero, hiding the tab or switching to reduced motion mid-run
@@ -817,11 +818,17 @@
   // down the screens arrive again as they did the first time (armReveals, from playFilm; the
   // page is at the top then, the blocks out of sight while they reset).
 
+  // In the held passage and at the end the blocks are on screen before their moment: there they
+  // wait for a cue, an unseen element further down the page (styles.css, *__cue).
   const reveals = [...document.querySelectorAll('[data-reveal]')];
+  const cueOf = (el) => {
+    const host = pinned() && el.closest('[data-cued]');
+    return host ? document.getElementById(host.dataset.cued) : null;
+  };
   const revealIo = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.classList.add('is-in');
+      reveals.forEach((el) => { if (el === entry.target || cueOf(el) === entry.target) el.classList.add('is-in'); });
       revealIo.unobserve(entry.target);
     }
   }, { rootMargin: '0px 0px -4% 0px' }); // as soon as a block shows: no empty frames while it arrives
@@ -830,9 +837,45 @@
       const r = el.getBoundingClientRect();
       if (!all && r.bottom > 0 && r.top < innerHeight) return; // in sight: never undone before the eye
       el.classList.remove('is-in');
-      revealIo.observe(el);
+      revealIo.observe(cueOf(el) || el);
     });
   }
+
+  // ───────── the held passage ─────────
+  //
+  // The photograph goes from the whole screen to its frame on the page. Where that frame is
+  // depends on the text above it, so it is measured here and handed to the keyframes: the
+  // frame's insets, and the picture (cover-fitted, 34% 50%) in each of the two.
+  function pinned() { return root.classList.contains('pinned'); }
+  let frameKey = '';
+  function measureFrame() {
+    if (!pinned()) return;
+    const slot = document.querySelector('.invite__photo').getBoundingClientRect();
+    const box = sheet.getBoundingClientRect();
+    if (!box.width || !slot.height) return;
+    const RATIO = 1618 / 1080;
+    const cover = (w, h) => { const pw = Math.max(w, h / RATIO); return { w: pw, h: pw * RATIO, x: (w - pw) * 0.34, y: (h - pw * RATIO) * 0.5 }; };
+    const full = cover(box.width, box.height);
+    const end = cover(slot.width, slot.height);
+    const left = slot.left - box.left, top = slot.top - box.top;
+    const px = { ft: top, fl: left, fr: box.right - slot.right, fb: box.bottom - slot.bottom, w: full.w, h: full.h, x1: full.x, y1: full.y, x2: left + end.x, y2: top + end.y };
+    // Safari fires resize on every frame its bar moves, with the same frame each time: only a
+    // real change is written, so the passage is not restyled in the middle of a scroll.
+    const key = JSON.stringify(px);
+    if (key === frameKey) return;
+    frameKey = key;
+    for (const k in px) sheet.style.setProperty('--' + k, px[k].toFixed(2) + 'px');
+    sheet.style.setProperty('--k', (end.w / full.w).toFixed(5));
+  }
+  function pinPassage() {
+    root.classList.toggle('pinned', !!sheet && !reduceMq.matches && CSS.supports('animation-timeline: view()'));
+    measureFrame();
+  }
+  pinPassage();
+  addEventListener('resize', measureFrame);
+  if (document.fonts) document.fonts.ready.then(measureFrame);
+  addEventListener('load', measureFrame);
+  reduceMq.addEventListener?.('change', () => { pinPassage(); revealIo.disconnect(); armReveals(true); });
   armReveals(true);
 
   // ───────── start ─────────
@@ -847,19 +890,33 @@
   ]).then(() => {
     if (state.phase !== 'loading') return;
     // A visitor who already scrolled away skips the film entirely.
-    if (scrollY > innerHeight * 0.5 || document.hidden) { setPhase('intro'); setColour(false); settle(); return; }
+    if (scrolled() > innerHeight * 0.5 || document.hidden) { setPhase('intro'); setColour(false); settle(); return; }
     // Start buffering the film while the opening plays, unless data is being saved.
     if (!(navigator.connection && navigator.connection.saveData)) reel.preload = 'auto';
     intro().catch(() => {});
   });
 
-  // iPhone Safari: settle on the runway before anything else looks at the scroll position.
-  if (!location.hash) {
-    toRunway();
-    // (also when index.html dropped an old #convite, should the browser have jumped there)
-    addEventListener('load', () => { if (scrollY < runway() || window.__hashDropped) toRunway(); });
-  }
-  framedMq.addEventListener?.('change', () => { if (scrollY < innerHeight * 0.5) toRunway(); });
+  // iPhone Safari: park the document before anything else.
+  park();
+  addEventListener('load', park);
+  addEventListener('pageshow', park);
+  // Turning the phone swaps what scrolls, and every height: the page stays as far along as it
+  // was. (The swap itself scrolls; what it reports is not where the visitor was.)
+  const room = () => (inner() ? scroller.scrollHeight - scroller.clientHeight : root.scrollHeight - innerHeight);
+  let along = 0;
+  let turning = 0;
+  let keep = 0;
+  onScroll(() => {
+    if (turning) return;
+    const at = room() > 0 ? scrolled() / room() : 0;
+    clearTimeout(keep); // only once the page has rested: the swap's scroll comes before the news of it
+    keep = setTimeout(() => { along = at; }, 250);
+  });
+  framedMq.addEventListener?.('change', () => {
+    clearTimeout(keep);
+    clearTimeout(turning);
+    turning = setTimeout(() => { park(); measureFrame(); scrollPage(along * room()); turning = setTimeout(() => { turning = 0; }, 300); }, 350);
+  });
 
   // Hold the page only on a fresh arrival at the top, never for reduced motion.
   // (index.html already set is-gated before the first paint; lift it otherwise,

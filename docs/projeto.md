@@ -1,6 +1,6 @@
 # Diário do projeto: convite Raquel & Flávio
 
-Registo do que foi decidido e porquê, do estado das branches e de como testar. Vai a par com [`qa-v3.md`](qa-v3.md), o registo de testes da v3.
+O que foi decidido e porquê, por ordem, e como ver e testar. Testes e bugs: [`qa-v3.md`](qa-v3.md) e [`qa-v4.md`](qa-v4.md). Como o convite funciona hoje: [`arquitetura.md`](arquitetura.md).
 
 ---
 
@@ -8,30 +8,24 @@ Registo do que foi decidido e porquê, do estado das branches e de como testar. 
 
 | O quê | Como |
 |---|---|
-| Servidor local | `npm start` na pasta do projeto. Serve sempre a versão que está na pasta (a branch atual, incluindo alterações sem commit). |
-| No computador | http://localhost:5173 |
-| No iPhone ou Android (mesma rede Wi-Fi) | http://192.168.1.5:5173. Basta fazer refresh para ver alterações. |
-| Com giroscópio ("Ativar movimento") | https://192.168.1.5:5174. Exige `npm run cert` uma vez; o certificado fica em `.cert/`, fora do git. No iPhone: *Mostrar detalhes → visitar este site*. |
-| Código alterado | WebStorm → *Git → Local Changes*, ou `git diff` |
-
-**O que observar na v3:** depois do vídeo, descer a página.
-- A capa escurece até ao preto.
-- As linhas de texto sobem uma a uma.
-- As fotografias abrem de baixo para cima.
-- A linha da nota "Local, horário…" desenha-se.
-- O rodapé entra por último.
+| Servidor local | `npm start`. Serve o que está na pasta e mostra os endereços. |
+| No computador | `http://localhost:5173` |
+| No iPhone ou Android (mesma rede Wi-Fi) | `http://<IP do Mac>:5173`, no Safari ou no Chrome |
+| Com giroscópio ("Ativar movimento") | `https://<IP do Mac>:5174`. Exige `npm run cert` uma vez; o certificado fica em `.cert/`, fora do git. No iPhone: *Mostrar detalhes → visitar este site*. |
+| Gravar um problema no telemóvel | `npm run gravador` (ver [`arquitetura.md`](arquitetura.md#gravador)) |
 
 ---
 
 ## Branches
 
-| Branch | Estado |
+| Branch | Conteúdo |
 |---|---|
-| `master` | Igual à `v2` (`6792894`), por fast-forward. Falta o teu push: `git push origin master`. |
-| `v2` | No GitHub (`6792894`). |
-| `v3` | Local, **sem commit**: animações de scroll, correção das animações ligadas ao scroll, QA e estes documentos. |
+| `v1`, `v2` | Versões anteriores. |
+| `v3` | Animações de scroll. |
+| `v4` | Quatro ecrãs, a passagem com a fotografia, o fim no céu, o painel do iPhone, o gravador. Integrada na `master` por fast-forward. |
+| `master` | Igual à `v4`. |
 
-**GitHub:** o repositório é da conta **FlaviusAdm28**. A conta guardada neste Mac (OFlavioBliss) não tem permissão de escrita, por isso o push faz-se com um token da FlaviusAdm28.
+**GitHub:** o repositório é da conta **FlaviusAdm28** e é público. O push faz-se só com essa conta.
 
 ---
 
@@ -87,7 +81,7 @@ Registo do que foi decidido e porquê, do estado das branches e de como testar. 
 
 ---
 
-## v3: animações de scroll (sem commit)
+## v3: animações de scroll
 
 - **Passagem da capa para o preto:** ao descer, a fotografia ou o vídeo escurece até ao preto da secção seguinte e desliza mais devagar; os nomes e os controlos saem primeiro. As "memórias" nascem desse preto.
 - **Texto com o gesto da abertura:** as linhas das "memórias", do "Guardem esta data…", de "Raquel / & / Flávio" e do "R & F" do rodapé sobem por trás de um corte, uma de cada vez. O texto pequeno entra a seguir ao título.
@@ -101,7 +95,7 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
 
 ---
 
-## v4: storyboard do percurso de ponta a ponta (proposta, sem código)
+## v4: do storyboard à construção
 
 - **Storyboard (privado, só o Flávio o abre):** https://claude.ai/artifact/NDEG26iNKYdijMPDzCLm18
 - **Fonte:** [`docs/storyboard/index.html`](storyboard/index.html), com as imagens pequenas em `docs/storyboard/img/`.
@@ -168,23 +162,39 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
   - **o final maior no computador** (hoje 40% da largura), para o vidro assentar sobre a fotografia.
 - **Pergunta aberta:** a frase "Toca para ver…", o traço e a linha do "Desliza" mexem sem parar; no studio, o movimento de interface resolve-se. Hipótese: parar ao fim de dois ciclos.
 
-## Pendente (por decidir)
+- **Storyboard, segunda volta (29/11), no mesmo endereço.** Feedback do Flávio sobre a v4 construída: gosta da passagem da capa para as memórias e da forma como a última fotografia se revela; não gosta da entrada no "Guardem esta data" (um bloco simples pousado em baixo, depois de um ecrã só com texto) nem do card do fim preso ao scroll. Opções, por decidir:
+  - **Passagem 2:** A, a memória ganha imagem (recomendada) · B, amanhece · C, o obturador.
+  - **O fim:** A, no céu, sem card (recomendada) · B, o vidro em cima · C, uma barra fina · D, no céu com a fotografia 335.
 
-- **Storyboard (quatro ecrãs):** aprovar a composição do ecrã 3, a nota e o crédito no vidro, "Rever o vídeo" e a linha do "Desliza" a parar. Depois, construir na `v3`, um ecrã de cada vez.
+- **Escolhas do Flávio (29/11) e construção:** 2A e 3D, com a fotografia 335, sem o crédito do fotógrafo; a nota "em breve" fica por agora.
+  - **2A:** as memórias e o "Guardem esta data" são um só ecrã preso (`html.pinned`, 150lvh). A moldura final é medida em `main.js` e entregue aos keyframes (`shot-frame`, `shot-move`). O texto entra por um sinal (`#cue-invite`), não pelo scroll.
+  - **3D:** as letras e "Rever o vídeo" estão dentro do palco preso, com a fotografia; entram uma vez (`#cue-finale`). O vidro saiu, e com ele as regras do B8 que só existiam por causa dele.
+  - **No computador:** o fim tem a composição da capa (moldura à direita, letras à esquerda).
+  - **Sem animações de scroll ou com "Reduzir movimento":** dois ecrãs em fluxo, como antes.
+  - **Testado:** Chrome sem janela 34/34 (código final); Xiaomi 21/21 com toques reais, passagem 2A a 60 fps e fim a 78 fps, 0 fotogramas acima de 34 ms (antes de dois acertos de CSS no fim: enquadramento e degradê); simulador do iPhone com scroll por código, também com "Reduzir movimento" (idem); capturas em 8 tamanhos. **Por testar:** toques reais no iPhone e Safari do Mac.
 
-- **B1, só iPhone:** ao voltar ao topo de uma vez, aparece durante ~0,4 s uma faixa preta atrás do relógio e a capa descaída 80 px. Não está implementado. Recomendação: experimentar scroll snap no iPhone real. Opções em `qa-v3.md`.
-- **Melhorias:** 8 propostas em `qa-v3.md`.
-  - **Feito:** a 2. A dica da cor passou a frase *"Mantém o dedo na fotografia para a ver a cores"*, com o "Ativar movimento" redesenhado (delicado) centrado por cima dela.
-  - **Retirado:** o aceno do "Ver mais" (animações a mais).
-  - **Por decidir:**
-    - (a 1 ficou resolvida: o "Ver mais" passou a "Desliza", tudo o resto igual);
-    - a 3, a 4 e a 7.
-  - Manter a 5 e a 6 como estão; não fazer a 8.
+- **O iPhone deixa de deslizar o documento (29/11), a partir da gravação do Flávio:**
+  - **Tremor:** era a correção do B8 (o código empurrava a página para os 80px a cada frame contra a inércia: até 190 vezes em 3,6s na gravação). Saiu, com as outras compensações (`--under`, o chão escuro, o corte por cima da capa).
+  - **Medido:** no fim do scroll do documento o Safari só pinta a cor de fundo (fixo, preso, fundo da raiz e transformações param todos ali).
+  - **Agora:** no iPhone ao alto o documento fica parado a 80px e o que desliza é `.scroller`, do tamanho do ecrã inteiro. A barra do Safari deixa de mudar de tamanho. Nos outros dispositivos `.scroller` é um bloco normal.
+  - **Unidades:** tudo passa por `--sv`/`--lv`; no iPhone são `dvh`, porque o Safari aberto a frio dá por vezes `svh`/`lvh` errados (874).
+  - **Puxar com o dedo para rever:** só com a página parada no topo e sem dedos há 1,2s (flicks seguidos tocavam o vídeo).
+  - **Cantos:** tocar no relógio vai ao topo; rodar o telemóvel mantém o sítio.
+  - **Testado** (simulador, dedos sintetizados pelo Xcode, sem cursor): percurso inteiro com flicks violentos, 0 inversões sem dedo, cenas presas a −80 em 857 fotogramas, documento e `innerHeight` fixos. Chrome 34/34; 11 tamanhos. **Por testar:** iPhone real, Xiaomi (bloqueado), Safari do Mac.
+  - **Ferramentas:** `scripts/gravador.js` (gravar no telemóvel); `~/.local/share/savedate-lab/` (dedos no simulador, `go.sh`).
+
+## Pendente
+
+- **Confirmar no iPhone real** o painel (fim até à borda, sem tremor, abrir a frio a partir de um link) e se a barra do Safari sempre visível agrada.
+- **Voltar a testar** no Xiaomi e no Safari do Mac o código de 29/11 (ver `qa-v4.md`).
+- **A nota "em breve"** fica por agora; sai quando houver local e horário (`.details`, em `index.html`).
+- **O B1 da v3** (faixa preta ao voltar ao topo) deixou de ter causa no iPhone: o documento já não desliza.
+- **Melhorias 3, 4 e 7** de `qa-v3.md`: por decidir.
 
 ---
 
 ## Notas de ambiente de testes
 
 - **Simulador iOS:** a app Simulator do Xcode 16 fecha logo ao abrir neste macOS 27.2 ("Simulator quit unexpectedly"). Usar só em segundo plano (`xcrun simctl boot`, `openurl`, `io screenshot`/`recordVideo`) e **não abrir a app**. Atualizar o Xcode deve resolver.
-- O simulador não aceita toques. Os gestos no iPhone (swipe, inércia, puxar) testam-se no iPhone real.
+- O simulador aceita dedos sintetizados por um teste do Xcode, sem usar o cursor (`~/.local/share/savedate-lab`, fora do projeto). A inércia é mais fraca do que no iPhone real: os flicks fortes confirmam-se lá, com o gravador.
 - **Xiaomi:** testes via DevTools do Chrome (`adb forward tcp:9223 localabstract:chrome_devtools_remote`, `adb reverse tcp:5173 tcp:5173`). A MIUI bloqueia teclas enviadas por adb (`input keyevent`).

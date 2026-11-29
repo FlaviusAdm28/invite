@@ -1,0 +1,51 @@
+# Como o convite funciona (29 nov 2026)
+
+HTML, CSS e JavaScript sem dependências: `index.html`, `src/styles.css`, `src/main.js`, `media/web/`. Os comentários no código explicam cada regra; aqui está o mapa.
+
+## O percurso
+
+| Ecrã | O que acontece |
+|---|---|
+| 1 · Capa | Cores → preto e branco, nomes, "Toca para ver o nosso vídeo". Até o vídeo tocar (ou ser saltado), a página fica presa e o resto está `inert`. |
+| 2 · Memórias | As frases sobem; por trás nasce a fotografia 156. |
+| 3 · Save the date | A fotografia enche o ecrã, recolhe ao seu lugar e o texto entra à volta. |
+| 4 · Fim | O ecrã 3 levanta-se e destapa a fotografia 335, parada; R & F, data, nota e "Rever o vídeo" entram sozinhos e ficam presos a ela. |
+
+Regra: uma composição, um ecrã.
+
+## As cenas presas (`html.pinned`)
+
+`main.js` põe `pinned` quando o browser suporta animações ligadas ao scroll e não há "Reduzir movimento".
+
+- **Como ficam presas:** por uma transformação ligada ao scroll (`passage-hold`, `finale-hold`), dentro do fluxo. Não é `sticky`: no iPhone deixaria uma faixa lisa atrás da ilha.
+- **Passagem 2 → 3:** dura `--hold` (195 × `--lv`). `measureFrame()` mede a moldura final e entrega-a aos keyframes (`--ft --fr --fb --fl`, `--x* --y* --k`); `shot-frame` recorta, `shot-move` desloca e `shot-light` ilumina.
+- **Entradas por sinal:** os textos que já estão no ecrã antes do seu momento esperam por um elemento invisível mais abaixo (`data-cued` → `#cue-invite`, `#cue-finale`).
+- **Recomeço:** ver o vídeo outra vez repõe as entradas (`armReveals`); um sobe-e-desce normal não.
+- **Fim:** `overflow: clip` em `.finale`, senão a fotografia presa alonga a página ao lá chegar.
+- **Sem `pinned`:** os ecrãs seguem-se no fluxo.
+
+## O iPhone (`html.ios-bleed`, só Safari ao alto)
+
+O documento **não desliza**. É um pouco mais alto do que o ecrã e fica parado 80px abaixo do topo (`park()`); quem desliza é `.scroller`, que cobre o ecrã inteiro, da ilha à borda de baixo.
+
+Porquê (medido):
+- no topo do documento, o Safari pinta uma faixa lisa atrás do relógio;
+- depois do fim do documento, pinta só a cor de fundo: fixo, preso, fundo da raiz e transformações param todos ali;
+- um documento que desliza faz a barra encolher e crescer, e o fim da página anda 40px com ela.
+
+Consequências:
+- **A barra do Safari fica sempre visível.**
+- **Nunca usar `window.scrollTo`, `scrollY` ou `scrollIntoView`:** usar `scrollPage()`, `scrolled()` e `onScroll()`.
+- **Nunca corrigir o scroll contra um dedo ou contra a inércia:** foi a causa do tremor de 29/11. `parkSoon()` espera que a página pare.
+- **Unidades:** `--sv` e `--lv`, nunca `svh`/`lvh` diretos. No iPhone são `1dvh`, porque o Safari aberto a frio dá por vezes `svh`/`lvh` errados.
+- **Deitado:** desliza o documento; rodar mantém o sítio.
+
+É comportamento não documentado do Safari: rever a cada versão do iOS.
+
+## Puxar para rever
+
+No topo, parado: dedo, 130px depois de 1,2s sem dedos; roda ou trackpad, 340px depois de 2s sem scroll. Os tempos evitam que um regresso rápido ao topo toque o vídeo com som.
+
+## Gravador
+
+`npm run gravador` serve o convite com um gravador injetado, na rede de casa e só para quem tem a chave que aparece no terminal (porta 5190). Regista dedos, scroll, barra do browser, posições das cenas, scrolls feitos pelo código e erros, com um relógio no ecrã para acertar com a gravação do ecrã. O vídeo envia-se em `/enviar`. Tudo fica em `.gravacoes/`, fora do git. O convite publicado não inclui nada disto.
