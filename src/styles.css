@@ -1087,6 +1087,31 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
 .finale__replay[hidden] { display: none; }
 .finale__replay:focus-visible { outline-offset: -6px; }
 
+/* ── Scenes (prototype: ?cenas, html.cenas, src/cenas.js) ──
+   Nothing scrolls: the screens lie on one another and a gesture plays the next scene. On iPhone
+   the panel is the one that scrolls otherwise (the document stays parked); elsewhere it is the
+   window's size. The bars never move, so dvh is the one unit. */
+.veil { display: none; }
+html.cenas { --sv: 1dvh; --lv: 1dvh; --slack: 0px; }
+/* (absolute on iPhone, landscape too: after a fixed one, Safari keeps flat strips at both edges) */
+html.cenas .scroller { position: fixed; inset: 0 0 auto; height: calc(100 * var(--lv)); overflow: clip; touch-action: none; }
+html.cenas.ios-bleed .scroller { position: absolute; }
+@media not all and (min-aspect-ratio: 4/5) {
+  html.cenas.ios-bleed .scroller { position: absolute; height: calc(100 * var(--lv) + var(--run) + var(--bleed)); overflow: clip; }
+}
+html.cenas:not(.ios-bleed) { overflow: hidden; }
+.cenas :is(.hero, .passage, .finale) { position: absolute; top: 0; left: 0; right: 0; height: calc(100 * var(--lv) + var(--run) + var(--bleed)); margin: 0; }
+.cenas .hero { z-index: 3; }
+.cenas .passage { z-index: 2; view-timeline: none; }
+.cenas .finale { z-index: 1; view-timeline: none; }
+.cenas :is(.passage__stage, .finale__stage, .intertitle, .shot156, .hero::after) { animation: none; }
+.cenas .hero :is(.stage, .titles, .bar, .cover-extras) { animation: none; }
+.cenas .hero::after { display: none; }
+.cenas.js.pinned .invite__photo.invite__photo img { animation: none; }
+.cenas.js [data-reveal][data-reveal], .cenas.js [data-reveal] :is(.rise > *, .follow) { transition: none; }
+.cenas .veil { display: block; position: absolute; inset: 0; z-index: 5; background: var(--charcoal); opacity: 0; pointer-events: none; }
+.cenas :is(.passage, .finale) { will-change: transform; }
+
 /* ── Details (prepared for later, hidden until there is something to say) ── */
 
 .details { background: var(--ivory); color: var(--ink); }
@@ -1118,24 +1143,24 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
    beside it. Sizes follow the height as well as the width, so every screen fits. */
 @media (min-aspect-ratio: 4/5) {
   .invite {
-    grid-template-columns: minmax(0, 1fr) min(40vw, 62vh);
+    grid-template-columns: minmax(0, 1fr) min(40vw, 62 * var(--sv));
     column-gap: clamp(40px, 6vw, 120px);
-    row-gap: 4vh;
-    padding: 11vh 0 11vh calc(clamp(24px, 7vw, 140px) + var(--safe-l));
+    row-gap: calc(4 * var(--sv));
+    padding: calc(11 * var(--sv)) 0 calc(11 * var(--sv)) calc(clamp(24px, 7vw, 140px) + var(--safe-l));
   }
   .invite__text { grid-column: 1; padding-right: 0; }
-  .invite__photo { grid-column: 2; grid-row: 1 / span 2; margin: -3vh 0; }
-  .invite__lead { font-size: min(3.4vw, 5.6vh); }
-  .eyebrow { font-size: min(12px, 2.2vh); }
+  .invite__photo { grid-column: 2; grid-row: 1 / span 2; margin: calc(-3 * var(--sv)) 0; }
+  .invite__lead { font-size: min(3.4vw, 5.6 * var(--sv)); }
+  .eyebrow { font-size: min(12px, 2.2 * var(--sv)); }
   .names--invite {
-    font-size: min(7.7vw, 12.5vh);
+    font-size: min(7.7vw, 12.5 * var(--sv));
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
   }
   .names--invite > :first-child { flex-basis: 100%; }
   .names--invite em { display: inline-block; margin: 0 .22em 0 .5em; }
-  .invite__date { font-size: min(12px, 2.2vh); }
+  .invite__date { font-size: min(12px, 2.2 * var(--sv)); }
   .invite__date span { display: inline; }
 
   /* The end, as the cover: the frame on the right, the words beside it. */

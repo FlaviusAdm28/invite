@@ -90,8 +90,10 @@
   // stays parked --run px down (styles.css). Everything below asks here, never the window.
   const scroller = document.querySelector('.scroller');
   const inner = () => !!scroller && document.documentElement.classList.contains('ios-bleed') && !framedMq.matches;
-  const scrolled = () => (inner() ? scroller.scrollTop : scrollY);
+  let cenas = null; // the scenes (src/cenas.js), when they drive the page instead of the scroll
+  const scrolled = () => (cenas ? cenas.stop * 1e4 + (cenas.moving ? 1e3 : 0) : inner() ? scroller.scrollTop : scrollY);
   function scrollPage(top, smooth) {
+    if (cenas) { cenas.jump(top === 0 ? 0 : 1); return; }
     (inner() ? scroller : window).scrollTo({ top, left: 0, behavior: smooth ? 'smooth' : 'instant' });
   }
   const onScroll = (fn) => addEventListener('scroll', fn, { passive: true, capture: true }); // (the scroller's do not bubble)
@@ -474,7 +476,7 @@
     else topSince = Infinity;
   });
 
-  const canArm = (dwell = TOP_DWELL) => state.phase === 'settled' && atTop()
+  const canArm = (dwell = TOP_DWELL) => !cenas && state.phase === 'settled' && atTop()
     && now() - topSince > dwell && now() - state.endedAt > COOLDOWN;
 
   function showPull(p) {
@@ -493,19 +495,19 @@
   let parkIdle = 0;
   const countFingers = (e) => { fingers = e.touches.length; };
   ['touchstart', 'touchend', 'touchcancel'].forEach((type) => addEventListener(type, countFingers, { passive: true, capture: true }));
-  // Safari's own glide to the top undoes a park made while it runs, without a word: so it is
-  // looked at again until it has held.
+  // Safari's own glide to the top undoes a park made while it runs, and the two would flicker:
+  // so it is parked once, late, and looked at once more (a snap point does not stop the glide).
   function parkSoon(tries) {
     clearTimeout(parkIdle);
     parkIdle = setTimeout(() => {
       if (!inner() || fingers) return;
       const toTop = scrollY < 2 && state.phase === 'settled' && !gate.closed;
       park();
-      if (toTop && !atTop()) scrollPage(0, !reduceMq.matches);
+      if (toTop && !cenas && !atTop()) scrollPage(0, !reduceMq.matches);
       if (tries > 1) parkSoon(tries - 1);
-    }, 300);
+    }, 900);
   }
-  onScroll((e) => { if (inner() && e.target !== scroller) parkSoon(6); });
+  onScroll((e) => { if (inner() && e.target !== scroller) parkSoon(2); });
   addEventListener('touchend', () => { if (inner()) parkSoon(1); }, { passive: true });
 
   let touch = null;
@@ -670,6 +672,7 @@
     if (state.phase === 'intro' || state.phase === 'film') settle();
     openGate();
     removeGate();
+    if (cenas) { cenas.go(1); return; }
     scrollPage(document.getElementById('memorias').offsetTop, !reduceMq.matches); // (scrollIntoView would move the parked document too)
   });
 
@@ -695,6 +698,7 @@
   let themeRaf = 0;
   const followTheme = () => {
     themeRaf = 0;
+    if (cenas) return;
     const r = sheet.getBoundingClientRect();
     // in the held passage the linen is there only once the photograph has drawn back
     const lit = !root.classList.contains('pinned')
@@ -711,7 +715,7 @@
   const heroIo = new IntersectionObserver(([entry]) => {
     motion.visible = entry.intersectionRatio >= 0.35;
     kickMotion();
-    if (!motion.visible && state.phase !== 'loading') settle();
+    if (!cenas && !motion.visible && state.phase !== 'loading') settle();
   }, { threshold: [0.35] });
   heroIo.observe(hero);
 
@@ -833,6 +837,7 @@
     }
   }, { rootMargin: '0px 0px -4% 0px' }); // as soon as a block shows: no empty frames while it arrives
   function armReveals(all) {
+    if (cenas) return; // the scenes carry every entrance
     reveals.forEach((el) => {
       const r = el.getBoundingClientRect();
       if (!all && r.bottom > 0 && r.top < innerHeight) return; // in sight: never undone before the eye
@@ -848,6 +853,7 @@
   // frame's insets, and the picture (cover-fitted, 34% 50%) in each of the two.
   function pinned() { return root.classList.contains('pinned'); }
   let frameKey = '';
+  let frameNow = null;
   function measureFrame() {
     if (!pinned()) return;
     const slot = document.querySelector('.invite__photo').getBoundingClientRect();
@@ -864,11 +870,15 @@
     const key = JSON.stringify(px);
     if (key === frameKey) return;
     frameKey = key;
+    frameNow = { ...px, k: end.w / full.w };
     for (const k in px) sheet.style.setProperty('--' + k, px[k].toFixed(2) + 'px');
     sheet.style.setProperty('--k', (end.w / full.w).toFixed(5));
+    if (cenas) cenas.rebuild();
   }
   function pinPassage() {
-    root.classList.toggle('pinned', !!sheet && !reduceMq.matches && CSS.supports('animation-timeline: view()'));
+    const scenes = !!window.Cenas && !!sheet && !reduceMq.matches && /[?&]cenas\b/.test(location.search);
+    root.classList.toggle('cenas', scenes);
+    root.classList.toggle('pinned', !!sheet && !reduceMq.matches && (scenes || CSS.supports('animation-timeline: view()')));
     measureFrame();
   }
   pinPassage();
@@ -877,6 +887,69 @@
   addEventListener('load', measureFrame);
   reduceMq.addEventListener?.('change', () => { pinPassage(); revealIo.disconnect(); armReveals(true); });
   armReveals(true);
+
+  // ───────── scenes (prototype, ?cenas) ─────────
+  //
+  // One gesture, one scene (src/cenas.js). A finger, a wheel, a trackpad and the keys all ask the
+  // same thing: onwards or back. Before the first film the gate has the gestures; during a film
+  // they only point at "Saltar".
+  if (root.classList.contains('cenas') && frameNow) {
+    const finale = document.querySelector('.finale');
+    reveals.forEach((el) => el.classList.add('is-in'));
+    const tint = (i) => { if (themeMeta) themeMeta.content = i === 2 ? '#f2ede4' : '#141210'; };
+    const focusable = (i) => { hero.inert = i !== 0; passage.inert = i !== 1 && i !== 2; finale.inert = i !== 3; };
+    cenas = window.Cenas.create({
+      hero, passage, finale,
+      frame: () => frameNow,
+      onStop: (i) => { tint(i); focusable(i); motion.visible = i === 0; kickMotion(); },
+      onLeave: (from, to) => { if (from === 0) releaseColour(); if (to !== 2) tint(to); },
+    });
+    focusable(0);
+    const free = () => !gate.closed && !gate.draining && state.phase !== 'loading' && state.phase !== 'intro';
+    const ask = (d) => {
+      if (!free()) return;
+      if (state.phase === 'film') { nudgeSkip(); return; }
+      cenas.go(d);
+    };
+    const onStroke = window.Cenas.strokes(ask);
+    addEventListener('wheel', (e) => { if (gate.closed) return; e.preventDefault(); onStroke(e); }, nonPassive);
+
+    let f = null; // the finger: where it started, the last moves, whether it has been answered
+    addEventListener('touchstart', (e) => {
+      f = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, last: e.touches[0].clientY, at: now(), v: 0, done: false, sheet: cenas.stop === 2 && !cenas.moving } : null;
+    }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1 || gate.closed) return; // pinch-zoom is the browser's
+      if (e.cancelable) e.preventDefault();
+      if (!f || f.done || !free()) return;
+      const y = e.touches[0].clientY, up = f.y - y, t = now();
+      f.v = 0.6 * ((f.last - y) / Math.max(1, t - f.at)) + 0.4 * f.v;
+      f.last = y;
+      f.at = t;
+      if (Math.abs(e.touches[0].clientX - f.x) > Math.abs(up) + 12) return;
+      if (f.sheet && state.phase === 'settled' && (up > 0 || f.lifted)) {
+        if (up > 6 || f.lifted) { f.lifted = true; if (!cenas.pull(up - 6, scroller.clientHeight)) f.done = true; }
+        return;
+      }
+      if (Math.abs(up) > 22) { f.done = true; ask(Math.sign(up)); }
+    }, nonPassive);
+    const lift = () => {
+      if (f && f.lifted && !f.done) cenas.release(now() - f.at > 90 ? 0 : f.v);
+      f = null;
+    };
+    addEventListener('touchend', lift, { passive: true });
+    addEventListener('touchcancel', () => { if (f) f.v = 0; lift(); }, { passive: true });
+
+    addEventListener('keydown', (e) => {
+      if (gate.closed || e.altKey || e.ctrlKey || e.metaKey) return;
+      const onControl = e.target.closest && e.target.closest('button, a');
+      const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (e.key === ' ' && onControl) return;
+      if (d) { e.preventDefault(); ask(d); }
+      else if ((e.key === 'Home' || e.key === 'End') && free() && state.phase !== 'film') { e.preventDefault(); cenas.jump(e.key === 'Home' ? 0 : 3); }
+    });
+    window.__cenas = cenas; // for the tests
+  }
 
   // ───────── start ─────────
 
@@ -915,7 +988,7 @@
   framedMq.addEventListener?.('change', () => {
     clearTimeout(keep);
     clearTimeout(turning);
-    turning = setTimeout(() => { park(); measureFrame(); scrollPage(along * room()); turning = setTimeout(() => { turning = 0; }, 300); }, 350);
+    turning = setTimeout(() => { park(); measureFrame(); if (!cenas) scrollPage(along * room()); turning = setTimeout(() => { turning = 0; }, 300); }, 350);
   });
 
   // Hold the page only on a fresh arrival at the top, never for reduced motion.

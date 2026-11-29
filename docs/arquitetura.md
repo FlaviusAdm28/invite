@@ -42,7 +42,20 @@ Consequências:
 
 É comportamento não documentado do Safari: rever a cada versão do iOS.
 
-## Puxar para rever
+## Cenas (protótipo, `?cenas`)
+
+`src/cenas.js`. Nada desliza: um gesto toca a cena seguinte ou a anterior, pelo relógio. Sem `?cenas`, o convite é o de scroll.
+
+- **Uma linha de tempo** (ms) com uma paragem por ecrã (`STOPS`); cada elemento é uma faixa (`track`). Para afinar, mexe-se nos tempos de `build()`.
+- **Um gesto, uma cena.** O mesmo para dedo, roda, trackpad e teclas. No mesmo sentido, um gesto só conta depois de a cena ter sido vista (`SOFT`); no sentido contrário, a cena volta de onde está.
+- **A folha do "Save the date"** responde ao dedo (`pull`, resistência `GIVE`), solta-se aos 12% do ecrã (`FREE`) ou com um gesto rápido, e volta a pousar se for largada antes.
+- **Na capa, nada fica aplicado** (tempo −1): as faixas não mandam no vídeo nem nos controlos.
+- **Não há puxar para rever.** "Reduzir movimento" fica com a página normal.
+- **O fundo escuro da fotografia** sai antes de ela recolher: o recorte e o movimento correm em motores diferentes e via-se um fio.
+- **Painel absoluto no iPhone, também deitado:** depois de um fixo, o Safari fica com faixas lisas.
+- **Tocar no relógio do iPhone** não muda de cena; o Safari desce a página 80px e ela recompõe-se em ~2s (não há forma de o impedir).
+
+## Puxar para rever (modo de scroll)
 
 No topo, parado: dedo, 130px depois de 1,2s sem dedos; roda ou trackpad, 340px depois de 2s sem scroll. Os tempos evitam que um regresso rápido ao topo toque o vídeo com som.
 

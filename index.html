@@ -31,6 +31,7 @@
        #convite in the address (from before "Desliza" stopped adding it) is dropped, so
        the page always starts from the opening. -->
   <script>(function (r) { r.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; if (location.hash) { history.replaceState(null, '', location.pathname + location.search); window.__hashDropped = true; } if (/iPhone/.test(navigator.userAgent) && !navigator.standalone) r.classList.add('ios-bleed'); if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('is-gated'); })(document.documentElement)</script>
+  <script src="src/cenas.js" defer></script>
   <script src="src/main.js" defer></script>
 </head>
 <body>
@@ -103,6 +104,7 @@
   </div>
 
   <span class="pull" aria-hidden="true"></span>
+  <span class="veil" aria-hidden="true"></span>
 </header>
 
 <main>

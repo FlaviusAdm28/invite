@@ -22,8 +22,8 @@ O que foi decidido e porquê, por ordem, e como ver e testar. Testes e bugs: [`q
 |---|---|
 | `v1`, `v2` | Versões anteriores. |
 | `v3` | Animações de scroll. |
-| `v4` | Quatro ecrãs, a passagem com a fotografia, o fim no céu, o painel do iPhone, o gravador. Integrada na `master` por fast-forward. |
-| `master` | Igual à `v4`. |
+| `v4` | Quatro ecrãs, a passagem com a fotografia, o fim no céu, o painel do iPhone, o gravador. e o protótipo por cenas. Ainda não está na `master`. |
+| `master` | Igual à `v2`. O merge da `v4` foi desfeito a 29/11, antes de qualquer push. |
 
 **GitHub:** o repositório é da conta **FlaviusAdm28** e é público. O push faz-se só com essa conta.
 
@@ -182,6 +182,10 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
   - **Cantos:** tocar no relógio vai ao topo; rodar o telemóvel mantém o sítio.
   - **Testado** (simulador, dedos sintetizados pelo Xcode, sem cursor): percurso inteiro com flicks violentos, 0 inversões sem dedo, cenas presas a −80 em 857 fotogramas, documento e `innerHeight` fixos. Chrome 34/34; 11 tamanhos. **Por testar:** iPhone real, Xiaomi (bloqueado), Safari do Mac.
   - **Ferramentas:** `scripts/gravador.js` (gravar no telemóvel); `~/.local/share/savedate-lab/` (dedos no simulador, `go.sh`).
+
+- **Cenas em vez de scroll (29/11):** ideia do Flávio, a partir do studio. Lá, a lição foi "dois condutores a disputar a página"; aqui não há scroll por baixo, nem no telemóvel. Protótipo atrás de `?cenas`, para comparar; o levantar da página responde ao dedo e depois solta-se. Testado: Chrome (teclas, roda, trackpad sintético), simulador do iPhone com dedos sintetizados (flicks violentos, inverter a meio, folha largada, rotação, "Rever"). **Por testar:** iPhone real, Xiaomi, Safari do Mac, trackpad real. **Por decidir:** se fica, e os tempos.
+
+---
 
 ## Pendente
 
