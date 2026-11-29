@@ -167,7 +167,7 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
   - **O fim:** A, no céu, sem card (recomendada) · B, o vidro em cima · C, uma barra fina · D, no céu com a fotografia 335.
 
 - **Escolhas do Flávio (29/11) e construção:** 2A e 3D, com a fotografia 335, sem o crédito do fotógrafo; a nota "em breve" fica por agora.
-  - **2A:** as memórias e o "Guardem esta data" são um só ecrã preso (`html.pinned`, 150lvh). A moldura final é medida em `main.js` e entregue aos keyframes (`shot-frame`, `shot-move`). O texto entra por um sinal (`#cue-invite`), não pelo scroll.
+  - **2A:** as memórias e o "Guardem esta data" são um só ecrã preso (`html.pinned`; na altura 150lvh, hoje 255). A moldura final é medida em `main.js` e entregue aos keyframes (`shot-frame`, `shot-move`). O texto entra por um sinal (`#cue-invite`), não pelo scroll.
   - **3D:** as letras e "Rever o vídeo" estão dentro do palco preso, com a fotografia; entram uma vez (`#cue-finale`). O vidro saiu, e com ele as regras do B8 que só existiam por causa dele.
   - **No computador:** o fim tem a composição da capa (moldura à direita, letras à esquerda).
   - **Sem animações de scroll ou com "Reduzir movimento":** dois ecrãs em fluxo, como antes.
@@ -185,20 +185,43 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
 
 - **Cenas em vez de scroll (29/11):** ideia do Flávio, a partir do studio. Lá, a lição foi "dois condutores a disputar a página"; aqui não há scroll por baixo, nem no telemóvel. Protótipo atrás de `?cenas`, para comparar; o levantar da página responde ao dedo e depois solta-se. Testado: Chrome (teclas, roda, trackpad sintético), simulador do iPhone com dedos sintetizados (flicks violentos, inverter a meio, folha largada, rotação, "Rever"). **Por testar:** iPhone real, Xiaomi, Safari do Mac, trackpad real. **Decisão (29/11): o Flávio prefere o scroll.**
 
----
-
-## Pendente
-
-- **Confirmar no iPhone real** o painel (fim até à borda, sem tremor, abrir a frio a partir de um link) e se a barra do Safari sempre visível agrada.
-- **Voltar a testar** no Xiaomi e no Safari do Mac o código de 29/11 (ver `qa-v4.md`).
-- **A nota "em breve"** fica por agora; sai quando houver local e horário (`.details`, em `index.html`).
-- **O B1 da v3** (faixa preta ao voltar ao topo) deixou de ter causa no iPhone: o documento já não desliza.
-- **Melhorias 3, 4 e 7** de `qa-v3.md`: por decidir.
+- **Depois da escolha do scroll (29/11, noite):**
+  - **Tremor e faixa preta** vistos pelo Flávio no iPhone: as cenas presas passaram a `sticky` e a fotografia recorta-se a si própria (B14, B15 em `qa-v4.md`).
+  - **Linha do "Desliza":** mexe sempre, para se perceber que há mais abaixo.
+  - **Paragens:** em vez de travões, mais descanso. 90% de um ecrã no "Guardem esta data" (um gesto normal anda 88%) e 21% nas frases. O encaixe nativo suave ficou por experimentar; um travão próprio está fora de questão (foi a causa do tremor).
+  - **Escondido no fim:** manter o dedo na fotografia mostra quantas semanas faltam.
+- **Publicado (29/11):** push da `v4` e da `master`, feito pelo Flávio com a FlaviusAdm28, até `583e27b`.
 
 ---
 
-## Notas de ambiente de testes
+## Retomar aqui
 
-- **Simulador iOS:** a app Simulator do Xcode 16 fecha logo ao abrir neste macOS 27.2 ("Simulator quit unexpectedly"). Usar só em segundo plano (`xcrun simctl boot`, `openurl`, `io screenshot`/`recordVideo`) e **não abrir a app**. Atualizar o Xcode deve resolver.
-- O simulador aceita dedos sintetizados por um teste do Xcode, sem usar o cursor (`~/.local/share/savedate-lab`, fora do projeto). A inércia é mais fraca do que no iPhone real: os flicks fortes confirmam-se lá, com o gravador.
-- **Xiaomi:** testes via DevTools do Chrome (`adb forward tcp:9223 localabstract:chrome_devtools_remote`, `adb reverse tcp:5173 tcp:5173`). A MIUI bloqueia teclas enviadas por adb (`input keyevent`).
+**Estado a 29/11/2026, 22h:** a `v4` e a `master` estão no GitHub, iguais, em `583e27b`. O que vier depois desse commit é só documentação. Nada ficou a correr no Mac.
+
+1. `npm start` e abrir `http://<IP do Mac>:5173` no iPhone (Safari).
+2. Para gravar um problema: `npm run gravador` (o endereço, com a chave, aparece no terminal; a chave muda a cada arranque).
+3. Testes: `~/.local/share/savedate-lab/LEIAME.md`.
+
+### Por confirmar (Flávio)
+- No iPhone real: sem tremor na passagem para o fim; sem faixa preta na fotografia; fim até à borda; abrir a frio a partir de um link (WhatsApp); o descanso chega ou prende; as semanas com o dedo.
+- A barra do Safari sempre visível agrada?
+
+### Por testar (código final)
+- Xiaomi: passou 21/21 antes da linha do "Desliza", do descanso e das semanas. Ver se o toque longo do Android interfere com as semanas.
+- Safari do Mac e Chrome em janela visível, com rato e trackpad reais.
+- "Reduzir movimento", rotação e toque no relógio no iPhone, depois do `sticky`.
+
+### Por decidir
+- **Tirar o protótipo das cenas** (`src/cenas.js`, `?cenas`)? Sugerido que sim: fica no histórico (`87f562a`).
+- **Encaixe suave** nos momentos: só se o descanso não chegar.
+- **A nota "em breve":** sai quando houver local e horário (`.details`, em `index.html`); as semanas vivem no lugar dela.
+- **Histórico público:** o IP local e o nome da outra conta estão em versões antigas dos documentos.
+- **Melhorias 3, 4 e 7** de `qa-v3.md`.
+
+### Limitações conhecidas
+- Tocar no relógio do iPhone desce a página 80px e ela recompõe-se sozinha (o Safari não deixa impedi-lo).
+- Um flick muito forte pode passar um momento à frente.
+- O painel do iPhone assenta em comportamento não documentado do Safari: rever a cada versão do iOS.
+
+---
+

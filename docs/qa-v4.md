@@ -2,19 +2,24 @@
 
 **Datas:** 28 e 29 de novembro de 2026. O estado final está em "Testes"; os bugs B4 a B8 são o histórico por ordem, e algumas das suas correções foram substituídas (indicado em cada caso e no B9).
 
-## Testes do código final (29 nov, noite)
+## Testes (29 nov, noite)
 
-| Ambiente | Como | Resultado |
+Três mudanças entraram depois das primeiras linhas: a linha do "Desliza" (`443d854`), o descanso (`6e78969`) e as semanas (`389113f`). A última coluna diz o que cada teste já viu.
+
+| Ambiente | Resultado | Código |
 |---|---|---|
-| iPhone 17 Pro, simulador iOS 27.3 | Dedos sintetizados pelo Xcode: percurso inteiro, ida e volta, flicks violentos e puxões presos | 0 inversões de scroll sem dedo em 1085 fotogramas; documento e `innerHeight` fixos |
-| iPhone, simulador | Vídeo a 60 fps de flicks rápidos na passagem para o fim | Fotografia do fim: 0 saltos em 3 filmagens (antes, 27 a 39px). Numa, 3 fotogramas a 1px, no limite da medição |
-| iPhone, simulador | Vídeo da fotografia do "Guardem esta data", ida e volta | 0 faixas pretas (antes, 12 fotogramas) |
-| Xiaomi (Chrome) | Toques reais | 21/21; passagem 2A a 63 fps, fim a 77 fps, 0 fotogramas lentos |
-| Chrome no Mac, sem janela | 34 verificações | 34/34 |
-| Chrome, emulação | 11 tamanhos | 0 problemas |
-| iPhone, simulador | "Reduzir movimento", rotação e toque no relógio | Certo à tarde; não repetido depois do `sticky` |
+| iPhone, simulador: percurso violento completo, dedos sintetizados | 0 inversões de scroll sem dedo em 1085 fotogramas; documento e `innerHeight` fixos | `113552d` |
+| iPhone, simulador: vídeo da passagem para o fim | 0 saltos (antes, 27 a 39px) | até `6e78969` |
+| iPhone, simulador: vídeo da fotografia, ida e volta | 0 faixas pretas (antes, 12 fotogramas) | `113552d` |
+| iPhone, simulador: onde pára um gesto normal (4 pontos de partida) | sempre no "Guardem esta data" | `6e78969` |
+| iPhone, simulador: manter o dedo no fim | aparece e volta; um arrasto não conta; "Rever" responde | `389113f`, antes do retoque do tamanho e da troca |
+| iPhone, simulador: "Reduzir movimento", rotação, relógio | certo | antes do `sticky` |
+| Xiaomi, toques reais | 21/21; 63 e 77 fps, 0 fotogramas lentos | `113552d` |
+| Chrome sem janela | 34 verificações: 32 passam; D1 e D2 verificavam a regra antiga da linha e foram atualizadas, sem voltar a correr | `389113f` |
+| Chrome, 11 tamanhos | 0 problemas | `389113f` |
+| Chrome, semanas com o rato, 4 tamanhos | certo | `389113f` |
 
-**Por testar:** iPhone real, Safari do Mac, Chrome em janela visível.
+**Por testar:** iPhone real, Safari do Mac, Chrome em janela visível, Xiaomi com o código final.
 
 ## Bugs
 
@@ -73,6 +78,5 @@
 
 ## Ferramentas
 
-- `scripts/gravador.js` (no projeto).
-- `~/.local/share/savedate-lab` (no Mac do Flávio): dedos no simulador.
-- As restantes baterias (Chrome, Xiaomi, tamanhos) estavam em pastas temporárias e não fazem parte do projeto.
+- `scripts/gravador.js` (no projeto): grava um telemóvel real.
+- `~/.local/share/savedate-lab` (no Mac do Flávio, fora do git): dedos no simulador, filmagens, baterias do Chrome e do Xiaomi, tamanhos. Ver `LEIAME.md`.
