@@ -22,8 +22,8 @@ O que foi decidido e porquê, por ordem, e como ver e testar. Testes e bugs: [`q
 |---|---|
 | `v1`, `v2` | Versões anteriores. |
 | `v3` | Animações de scroll. |
-| `v4` | Quatro ecrãs, a passagem com a fotografia, o fim no céu, o painel do iPhone, o gravador. e o protótipo por cenas. Ainda não está na `master`. |
-| `master` | Igual à `v2`. O merge da `v4` foi desfeito a 29/11, antes de qualquer push. |
+| `v4` | Quatro ecrãs, a passagem com a fotografia, o fim no céu, o painel do iPhone, o gravador. e o protótipo por cenas. Integrado na `master`. |
+| `master` | Igual à `v4` (fast-forward, 29/11). |
 
 **GitHub:** o repositório é da conta **FlaviusAdm28** e é público. O push faz-se só com essa conta.
 
