@@ -17,11 +17,11 @@ Regra: uma composição, um ecrã.
 
 `main.js` põe `pinned` quando o browser suporta animações ligadas ao scroll e não há "Reduzir movimento".
 
-- **Como ficam presas:** por uma transformação ligada ao scroll (`passage-hold`, `finale-hold`), dentro do fluxo. Não é `sticky`: no iPhone deixaria uma faixa lisa atrás da ilha.
-- **Passagem 2 → 3:** dura `--hold` (195 × `--lv`). `measureFrame()` mede a moldura final e entrega-a aos keyframes (`--ft --fr --fb --fl`, `--x* --y* --k`); `shot-frame` recorta, `shot-move` desloca e `shot-light` ilumina.
+- **Como ficam presas:** `position: sticky`. Uma transformação ligada ao scroll chegava um fotograma atrasada e a cena saltava 27 a 39px num flick (medido em vídeo, 29/11). O `sticky` só não servia no iPhone enquanto era o documento a deslizar.
+- **Passagem 2 → 3:** dura `--hold` (195 × `--lv`). `measureFrame()` mede a moldura final e entrega-a aos keyframes (`--x* --y* --k` e o recorte `--t* --r* --b* --l*`); `shot-move` desloca e recorta a própria fotografia, `shot-back` leva atrás dela o escuro de onde nasce, e `shot-light` ilumina. Recortar o pai e mover a imagem em separado mostrava um fio preto.
 - **Entradas por sinal:** os textos que já estão no ecrã antes do seu momento esperam por um elemento invisível mais abaixo (`data-cued` → `#cue-invite`, `#cue-finale`).
 - **Recomeço:** ver o vídeo outra vez repõe as entradas (`armReveals`); um sobe-e-desce normal não.
-- **Fim:** `overflow: clip` em `.finale`, senão a fotografia presa alonga a página ao lá chegar.
+- **Fim:** `.finale` é `--slack` mais alta do que a página e `.pinned .scroller` corta esse excesso, para a fotografia não se soltar com a barra do browser à vista.
 - **Sem `pinned`:** os ecrãs seguem-se no fluxo.
 
 ## O iPhone (`html.ios-bleed`, só Safari ao alto)
@@ -43,6 +43,8 @@ Consequências:
 É comportamento não documentado do Safari: rever a cada versão do iOS.
 
 ## Cenas (protótipo, `?cenas`)
+
+**Posto de lado a 29/11:** o Flávio prefere o scroll. Fica no código até decidir se sai.
 
 `src/cenas.js`. Nada desliza: um gesto toca a cena seguinte ou a anterior, pelo relógio. Sem `?cenas`, o convite é o de scroll.
 

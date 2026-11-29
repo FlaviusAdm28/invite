@@ -2,18 +2,19 @@
 
 **Datas:** 28 e 29 de novembro de 2026. O estado final está em "Testes"; os bugs B4 a B8 são o histórico por ordem, e algumas das suas correções foram substituídas (indicado em cada caso e no B9).
 
-## Testes do código final (29 nov, tarde)
+## Testes do código final (29 nov, noite)
 
 | Ambiente | Como | Resultado |
 |---|---|---|
-| iPhone 17 Pro, simulador iOS 27.3 | Dedos sintetizados pelo Xcode: percurso inteiro, ida e volta, flicks violentos e puxões presos; registo por fotograma | 0 inversões de scroll sem dedo em 1096 fotogramas; cenas presas sempre a −80 (857 fotogramas); documento e `innerHeight` fixos; fim igual antes, durante e depois de forçar |
-| iPhone, simulador | "Reduzir movimento", rotação, toque no relógio | Certo (visto em capturas; antes do último acerto, que só muda o fim deitado) |
+| iPhone 17 Pro, simulador iOS 27.3 | Dedos sintetizados pelo Xcode: percurso inteiro, ida e volta, flicks violentos e puxões presos | 0 inversões de scroll sem dedo em 1085 fotogramas; documento e `innerHeight` fixos |
+| iPhone, simulador | Vídeo a 60 fps de flicks rápidos na passagem para o fim | Fotografia do fim: 0 saltos em 3 filmagens (antes, 27 a 39px). Numa, 3 fotogramas a 1px, no limite da medição |
+| iPhone, simulador | Vídeo da fotografia do "Guardem esta data", ida e volta | 0 faixas pretas (antes, 12 fotogramas) |
+| Xiaomi (Chrome) | Toques reais | 21/21; passagem 2A a 63 fps, fim a 77 fps, 0 fotogramas lentos |
 | Chrome no Mac, sem janela | 34 verificações | 34/34 |
-| Chrome, emulação | 11 tamanhos, de 320×640 a 1920×1080 | 0 problemas (antes do último acerto, que só muda a altura da fotografia do fim em ecrãs deitados) |
-| Xiaomi | Toques reais, **antes** do painel do iPhone, da 2A mais longa e do novo puxar com o dedo | 21/21; passagem 2A a 60 fps, fim a 78 fps |
-| iPhone real | Gravação do Flávio, **antes** do painel | Serviu para encontrar o B9 |
+| Chrome, emulação | 11 tamanhos | 0 problemas |
+| iPhone, simulador | "Reduzir movimento", rotação e toque no relógio | Certo à tarde; não repetido depois do `sticky` |
 
-**Por testar com o código final:** iPhone real, Xiaomi, Safari do Mac, Chrome em janela visível.
+**Por testar:** iPhone real, Safari do Mac, Chrome em janela visível.
 
 ## Bugs
 
@@ -57,11 +58,15 @@
 - **B12 (corrigido):** aberto a frio por um link, o Safari dava `svh`/`lvh` de 874 e os controlos ficavam atrás da pílula. Tudo passa por `dvh` no iPhone.
 - **B13 (corrigido):** o toque no relógio deixava a página descaída 80px; rodar o telemóvel perdia o sítio; deitado, a fotografia do fim era cortada.
 
+- **B14 (iPhone real, 29 nov, corrigido):** faixa preta na fotografia do "Guardem esta data" ao andar para trás e para a frente. O recorte e o movimento corriam em motores diferentes do Safari, um fotograma desencontrados, e via-se o fundo escuro. Agora a fotografia recorta-se a si própria e o escuro anda colado a ela.
+- **B15 (iPhone real, 29 nov, corrigido):** tremor na passagem para a última fotografia, com scroll forte. As cenas presas por transformação chegavam um fotograma atrasadas. Agora são `sticky`.
+
 ## Decisões
 
 - **D1:** sem efeito: o vidro saiu.
 - **D2:** o "Desliza" fica escondido durante qualquer vídeo.
 - **D3:** ver o vídeo outra vez repõe as entradas.
+- **D5:** scroll em vez de cenas (o protótipo `?cenas` fica de lado).
 - **D4:** passagem 2A (a memória ganha imagem) e fim 3D (no céu, fotografia 335, sem o crédito; a nota fica por agora).
 
 ## Ferramentas

@@ -702,7 +702,7 @@
     const r = sheet.getBoundingClientRect();
     // in the held passage the linen is there only once the photograph has drawn back
     const lit = !root.classList.contains('pinned')
-      || -passage.getBoundingClientRect().top > (passage.offsetHeight - sheet.offsetHeight) * 0.72;
+      || -passage.getBoundingClientRect().top > (passage.offsetHeight - sheet.offsetHeight) * 0.76;
     const want = lit && r.top <= 1 && r.bottom > 1 ? '#f2ede4' : '#141210';
     if (themeMeta.content !== want) themeMeta.content = want;
   };
@@ -865,6 +865,12 @@
     const end = cover(slot.width, slot.height);
     const left = slot.left - box.left, top = slot.top - box.top;
     const px = { ft: top, fl: left, fr: box.right - slot.right, fb: box.bottom - slot.bottom, w: full.w, h: full.h, x1: full.x, y1: full.y, x2: left + end.x, y2: top + end.y };
+    // the crop, in the picture's own measures: the whole screen, then the frame
+    const k = end.w / full.w;
+    Object.assign(px, {
+      l1: -full.x, t1: -full.y, r1: full.w + full.x - box.width, b1: full.h + full.y - box.height,
+      l2: (left - px.x2) / k, t2: (top - px.y2) / k, r2: full.w - (left + slot.width - px.x2) / k, b2: full.h - (top + slot.height - px.y2) / k,
+    });
     // Safari fires resize on every frame its bar moves, with the same frame each time: only a
     // real change is written, so the passage is not restyled in the middle of a scroll.
     const key = JSON.stringify(px);

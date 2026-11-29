@@ -71,7 +71,7 @@
       track(shot, 'backgroundColor', [[4860, 4900, 'rgb(20, 18, 16)', 'rgba(20, 18, 16, 0)', [0, 0, 1, 1]]]);
       // …takes all the light, and draws back to its place on the page
       const f = frame();
-      track(shot, 'clipPath', [[5050, 6350, 'inset(0px 0px 0px 0px)', `inset(${f.ft}px ${f.fr}px ${f.fb}px ${f.fl}px)`, SOFTLY]]);
+      track(img, 'clipPath', [[5050, 6350, `inset(${f.t1}px ${f.r1}px ${f.b1}px ${f.l1}px)`, `inset(${f.t2}px ${f.r2}px ${f.b2}px ${f.l2}px)`, SOFTLY]]);
       track(img, 'transform', [[5050, 6350, `translate(${f.x1}px, ${f.y1}px) scale(1)`, `translate(${f.x2}px, ${f.y2}px) scale(${f.k})`, SOFTLY]]);
       track(passage.querySelector('.eyebrow'), 'opacity', [[6000, 6700, 0, 1, SOFTLY]]);
       rise(all(passage, '.invite__lead .rise > span'), 6000, 110);

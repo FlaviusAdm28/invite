@@ -764,9 +764,9 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
    On iPhone each screen is the height of .scroller, the whole screen and more (above). */
 
 /* ── 2 and 3 · The prologue and the save the date: one held passage ──
-   html.pinned (main.js): scroll-linked animations, no reduced motion. The stage is held in the
-   page's flow by a transform (as the end is: sticky would leave a flat strip behind the island)
-   while the page runs --hold further. On that stretch: the photograph rises out of the dark
+   html.pinned (main.js): scroll-linked animations, no reduced motion. The stage is sticky
+   while the page runs --hold further (a scroll-linked transform held it a frame late, and it
+   jumped under a fast finger; the strip sticky left behind the island went with the panel). On that stretch: the photograph rises out of the dark
    behind the phrases; the phrases leave and it takes all the light; it draws back to its frame,
    measured by main.js (--f*: the frame's insets, --x/--y/--k: the picture's place in it), with
    the linen already there around it. The words come in by themselves (the cue). */
@@ -779,15 +779,12 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   view-timeline: --passage block;
 }
 .pinned .passage__stage {
-  position: relative;
+  position: sticky;
+  top: 0;
   height: calc(100 * var(--lv) + var(--run) + var(--bleed));
-  animation: passage-hold linear both;
-  animation-timeline: --passage;
-  animation-range: contain 0px contain var(--hold);
 }
-@keyframes passage-hold { to { transform: translateY(var(--hold)); } }
 .pinned :is(.passage__cue, .finale__cue) { display: block; position: absolute; left: 0; bottom: 0; width: 1px; pointer-events: none; }
-.pinned .passage__cue { top: calc(var(--run) + 96 * var(--sv) + var(--hold) * .7); }
+.pinned .passage__cue { top: calc(var(--run) + 96 * var(--sv) + var(--hold) * .74); }
 
 .intertitle {
   position: relative;
@@ -901,14 +898,26 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   z-index: 2;
   inset: 0;
   height: auto;
+}
+/* The dark the picture rises out of: a sheet behind it that moves and is cropped as it is, so it
+   never shows past its edges, and is there whichever way the page goes. */
+.pinned .shot156::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 100%);
+  height: var(--h, 100%);
   background: var(--charcoal);
-  animation: shot-frame var(--ease-soft) both;
+  transform-origin: 0 0;
+  animation: shot-back var(--ease-soft) both;
   animation-timeline: --passage;
   animation-range: contain calc(var(--hold) * .53) contain calc(var(--hold) * .77);
 }
-@keyframes shot-frame {
-  from { clip-path: inset(0px 0px 0px 0px); }
-  to { clip-path: inset(var(--ft, 0px) var(--fr, 0px) var(--fb, 0px) var(--fl, 0px)); }
+/* The crop is the picture's own, in its own measures, so crop and move cannot part. */
+@keyframes shot-back {
+  from { transform: translate(var(--x1, 0px), var(--y1, 0px)) scale(1); clip-path: inset(var(--t1, 0px) var(--r1, 0px) var(--b1, 0px) var(--l1, 0px)); }
+  to { transform: translate(var(--x2, 0px), var(--y2, 0px)) scale(var(--k, 1)); clip-path: inset(calc(var(--t2, 0px) + 4px) calc(var(--r2, 0px) + 4px) calc(var(--b2, 0px) + 4px) calc(var(--l2, 0px) + 4px)); }
 }
 .js.pinned .invite__photo.invite__photo img {
   position: absolute;
@@ -926,8 +935,8 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
 }
 @keyframes shot-light { 0% { opacity: 0; } 45%, 74% { opacity: .24; } 100% { opacity: 1; } }
 @keyframes shot-move {
-  from { transform: translate(var(--x1, 0px), var(--y1, 0px)) scale(1); }
-  to { transform: translate(var(--x2, 0px), var(--y2, 0px)) scale(var(--k, 1)); }
+  from { transform: translate(var(--x1, 0px), var(--y1, 0px)) scale(1); clip-path: inset(var(--t1, 0px) var(--r1, 0px) var(--b1, 0px) var(--l1, 0px)); }
+  to { transform: translate(var(--x2, 0px), var(--y2, 0px)) scale(var(--k, 1)); clip-path: inset(var(--t2, 0px) var(--r2, 0px) var(--b2, 0px) var(--l2, 0px)); }
 }
 
 .invite__names {
@@ -971,8 +980,7 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
 
 /* ── 4 · The end ──
    The save the date lifts away and the last photograph is already underneath it, still: it is
-   held by a scroll-linked transform in the page's flow (the one way the iPhone shows it behind
-   the Dynamic Island too). The words are in its black sky, held with it: they come in by
+   sticky. The words are in its black sky, held with it: they come in by
    themselves once it is alone, and nothing here moves with the finger or with the browser's bars.
    The page starts under the sheet (one screen up) and is held to its very end: --slack is how
    much further it runs with the browser's bars out (QA v4, B7). --sky is where the screen's top
@@ -995,20 +1003,18 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
 .pinned .finale {
   --screen: calc(100 * var(--lv) + var(--run) + var(--bleed)); /* one whole screen: the sheet leaving, then a short rest */
   margin-top: calc(-1 * var(--screen));
-  height: calc(2 * var(--screen) + 20 * var(--lv));
-  view-timeline: --finale block;
-  /* The held photograph reaches past the page's end and, once there, would lengthen it (measured
-     on iPhone). Clip, not hidden: hidden would make a scroll container and still the timeline. */
-  overflow: clip;
+  /* --slack longer than the page (.scroller cuts it): with the browser's bars out the page ends
+     that much further, and the photograph would let go of the screen there (QA v4, B7) */
+  height: calc(2 * var(--screen) + 20 * var(--lv) + var(--slack));
+  margin-bottom: calc(-1 * var(--slack));
 }
+.pinned .scroller { overflow: clip; }
 .pinned .finale__stage {
   --sky: var(--run);
-  height: calc(100 * var(--lv) + var(--run) + max(var(--slack), var(--bleed)));
-  animation: finale-hold linear both;
-  animation-timeline: --finale;
-  animation-range: contain 0px contain calc(var(--screen) + 20 * var(--lv) + var(--slack));
+  position: sticky;
+  top: 0;
+  height: var(--screen);
 }
-@keyframes finale-hold { to { transform: translateY(calc(var(--screen) + 20 * var(--lv) + var(--slack))); } }
 .pinned .finale__cue { top: calc(var(--run) + 96 * var(--sv) + var(--screen) + 1 * var(--lv)); }
 
 .finale__photo { position: absolute; inset: 0; margin: 0; }
@@ -1104,7 +1110,10 @@ html.cenas:not(.ios-bleed) { overflow: hidden; }
 .cenas .hero { z-index: 3; }
 .cenas .passage { z-index: 2; view-timeline: none; }
 .cenas .finale { z-index: 1; view-timeline: none; }
-.cenas :is(.passage__stage, .finale__stage, .intertitle, .shot156, .hero::after) { animation: none; }
+.cenas :is(.passage__stage, .finale__stage) { position: relative; }
+.cenas :is(.intertitle, .hero::after) { animation: none; }
+.cenas .shot156 { background: var(--charcoal); }
+.cenas .shot156::before { display: none; }
 .cenas .hero :is(.stage, .titles, .bar, .cover-extras) { animation: none; }
 .cenas .hero::after { display: none; }
 .cenas.js.pinned .invite__photo.invite__photo img { animation: none; }
