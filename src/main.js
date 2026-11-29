@@ -287,6 +287,7 @@
     const src = state.plays === 0 ? reel.dataset.short : reel.dataset.long;
     press = null;
     freeze(() => { setColour(false); setPhase('film'); });
+    armReveals(); // the film starts the visit over: the screens below will arrive again
     const run = state.run;
     const token = ++reelToken;
     state.plays++;
@@ -786,18 +787,29 @@
   }
 
   // ───────── reveal on scroll ─────────
+  //
+  // Each block plays its entrance once per pass: scrolling up and down does not replay it.
+  // Watching the film again ("Rever", a pull at the top) starts the visit over, so on the way
+  // down the screens arrive again as they did the first time (armReveals, from playFilm; the
+  // page is at the top then, the blocks out of sight while they reset).
 
   const reveals = [...document.querySelectorAll('[data-reveal]')];
-  let pending = reveals.length;
   const revealIo = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       entry.target.classList.add('is-in');
       revealIo.unobserve(entry.target);
-      if (--pending === 0) revealIo.disconnect();
     }
   }, { rootMargin: '0px 0px -4% 0px' }); // as soon as a block shows: no empty frames while it arrives
-  reveals.forEach((el) => revealIo.observe(el));
+  function armReveals(all) {
+    reveals.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!all && r.bottom > 0 && r.top < innerHeight) return; // in sight: never undone before the eye
+      el.classList.remove('is-in');
+      revealIo.observe(el);
+    });
+  }
+  armReveals(true);
 
   // ───────── start ─────────
 

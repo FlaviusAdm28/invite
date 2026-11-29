@@ -958,11 +958,14 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
       height: calc(100lvh + var(--run) + max(100lvh - 100svh, var(--under)));
       animation: finale-hold linear both;
       animation-timeline: --finale;
-      animation-range: contain 0% contain calc(140lvh + var(--bleed));
+      animation-range: contain 0% contain calc(140lvh + var(--bleed) + (100lvh - 100svh));
     }
+    /* Held to the very end of the page: with the browser's bars out, the page runs lvh − svh
+       further than 140lvh, and there the photograph used to rise with the glass (iPhone, a
+       back-and-forth at the end). Where the page ends sooner, the hold simply never runs out. */
     @keyframes finale-hold {
       from { transform: translateY(0); }
-      to { transform: translateY(calc(140lvh + var(--bleed))); }
+      to { transform: translateY(calc(140lvh + var(--bleed) + (100lvh - 100svh))); }
     }
   }
 }

@@ -21,7 +21,7 @@
 
 | Ambiente | Como | Resultado |
 |---|---|---|
-| iPhone 17 Pro, simulador iOS 27.3 (Safari) | **Toques reais** (Device Hub + `simtouch`), consola remota, capturas | **17/17.** Um toque toca o vídeo **com som**; deslizar não. "Rever o vídeo" e puxar no topo tocam o vídeo inteiro com som |
+| iPhone 17 Pro, simulador iOS 27.3 (Safari) | **Toques reais** (Device Hub + `simtouch`), consola remota, capturas | **20/20.** Um toque toca o vídeo **com som**; deslizar não. "Rever o vídeo" e puxar no topo tocam o vídeo inteiro com som. Depois do "Rever" as entradas voltam a tocar (D3); no fim a fotografia não se mexe (B7) |
 | iPhone, simulador | Scroll por código, medição das faixas debaixo da pílula, pixel a pixel | B6 corrigido em todas as posições, também com "Reduzir movimento" |
 | Safari 27.2 no Mac | Janela visível, roda/trackpad/cliques reais | **15/15** |
 | Chrome no Mac | Janela visível, roda/trackpad/cliques reais | **34/34** |
@@ -47,14 +47,28 @@ A bateria antiga do simulador (scroll por código) continua 11/13: as 2 falhas s
   - Com `overflow: clip` no fim, a última fiada fracionária da fotografia já não aparece como uma linha cinzenta.
   - **Com "Reduzir movimento":** no fim espreitavam ~22px do linho por trás do relógio. O fim em fluxo sobe `--run` por baixo do save the date e fica `--under` mais alto. Medido no simulador com "Reduzir movimento" ligado.
 
+- **B7 (iPhone real, 29 nov, corrigido):** no fim, num vaivém, a fotografia subia junto com o vidro.
+  - **Causa (medida no simulador):** a fotografia ficava parada durante 140lvh, mas com as barras do browser a página ainda continua lvh − svh (40px no iPhone). Nesses últimos 40px a fotografia passava de −80 para −120, com o vidro.
+  - **Correção:** a paragem vai até ao fim real da página (+ lvh − svh). Onde a página acaba antes, a paragem simplesmente nunca chega ao fim.
+  - **Verificado:**
+    - a fotografia fica em −80 até ao último pixel (por código, de 0 a 300px do fim);
+    - num vaivém com toques reais (6 arrastos);
+    - a meio de um puxão para lá do fim, a imagem fica igual: não há elástico (`overscroll-behavior: none`).
+  - No computador lvh = svh: nada muda.
+
 ## Decisões
 
 - **D1 (aceite):** no computador, em janelas baixas (1366×633) e no telemóvel deitado, o vidro tapa o casal até ao peito. Fica assim: os convidados abrem sobretudo no telemóvel ao alto.
 - **D2 (feito):** o "Desliza" fica escondido durante qualquer vídeo, também no "Rever".
+- **D3 (feito, 29 nov):** depois do "Rever", ao descer outra vez, as entradas já tinham tocado e via-se tudo pousado. Agora, ver o vídeo outra vez ("Rever", ou puxar no topo) recomeça a visita: as memórias e o save the date voltam a entrar como da primeira vez.
+  - Um simples sobe-e-desce, sem rever, continua a não repetir as entradas.
+  - Um bloco que esteja à vista no momento do "Rever" não desaparece.
+  - Verificado com toques reais no simulador.
 
 ## Por fazer
 
-- **No iPhone real:** confirmar o B6 (as faixas debaixo da pílula, o chão escuro no fim), o som com um toque, a ilha e a pílula.
+- **No iPhone real:** confirmar o B6 (as faixas debaixo da pílula, o chão escuro no fim), o B7 (vaivém no fim), o D3, o som com um toque, a ilha e a pílula.
+- **Xiaomi:** repetir a bateria depois do B7 e do D3 (a 29 nov o telemóvel bloqueou a meio). No Android a paragem do fim também ficou mais longa (lvh − svh = a barra de endereço).
 
 ## Ferramentas de teste (fora do projeto)
 
