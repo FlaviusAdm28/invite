@@ -15,6 +15,8 @@ Regra: uma composição, um ecrã.
 
 A linha ao lado do "Desliza" mexe sempre, depois do primeiro vídeo.
 
+**Escondido:** manter o dedo (ou o rato) na última fotografia troca a frase "em breve" por "Faltam N semanas." (`weeksLeft()`; na última semana "É esta semana.", no dia "É hoje.", depois nada). Não há dica.
+
 ## As cenas presas (`html.pinned`)
 
 `main.js` põe `pinned` quando o browser suporta animações ligadas ao scroll e não há "Reduzir movimento".

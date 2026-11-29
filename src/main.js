@@ -689,6 +689,44 @@
     });
   }
 
+  // At the end, holding the photograph (a finger or the mouse, still) shows the weeks left where
+  // the note was. Unsaid, like a last thing to find: the cover has taught the gesture.
+  const end = document.querySelector('.finale');
+  const weeksText = end && end.querySelector('.finale__weeks');
+  function weeksLeft() {
+    const d = new Date();
+    const days = Math.round((Date.UTC(2027, 7, 28) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    if (days < 0) return '';
+    if (days === 0) return 'É hoje.';
+    if (days < 7) return 'É esta semana.';
+    const n = Math.round(days / 7);
+    return n === 1 ? 'Falta 1 semana.' : `Faltam ${n} semanas.`;
+  }
+  if (weeksText) {
+    const HOLD = 280; // ms: a stroke that begins to scroll is not a hold
+    let held = null;
+    const letGo = (e) => {
+      if (!held || (e && e.pointerId !== undefined && e.pointerId !== held.id)) return;
+      clearTimeout(held.timer);
+      held = null;
+      end.classList.remove('is-held');
+    };
+    end.addEventListener('pointerdown', (e) => {
+      letGo();
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button')) return;
+      if (!end.querySelector('.finale__words').classList.contains('is-in')) return;
+      const text = weeksLeft();
+      if (!text) return;
+      held = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => { weeksText.textContent = text; end.classList.add('is-held'); }, HOLD) };
+    });
+    addEventListener('pointermove', (e) => {
+      if (held && e.pointerId === held.id && Math.hypot(e.clientX - held.x, e.clientY - held.y) > PRESS_SLOP) letGo();
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'blur'].forEach((type) => addEventListener(type, letGo));
+    end.addEventListener('contextmenu', (e) => { if (held) e.preventDefault(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+  }
+
   // Android Chrome's bars are opaque: they follow the screen under them — the dark of the
   // cover, the prologue and the end, the linen of the save the date. (Safari 26 tints from
   // the page itself and ignores this; older iOS Safari tints its status bar with it.)

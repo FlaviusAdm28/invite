@@ -1059,6 +1059,17 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   line-height: 1.3;
   text-wrap: balance;
 }
+/* While the photograph is held, the weeks left take the note's place (both in one cell, so
+   nothing moves). No callout, no selection: the finger is only holding. */
+.finale__note { display: grid; }
+.finale__note > span { grid-area: 1 / 1; }
+.finale__soon { transition: opacity .8s var(--ease-soft) .3s; }
+.finale__weeks { align-self: center; opacity: 0; font-size: 1.4em; line-height: 1; white-space: nowrap; transition: opacity .35s var(--ease-soft); }
+.finale.is-held .finale__soon { opacity: 0; transition: opacity .35s var(--ease-soft); }
+.finale.is-held .finale__weeks { opacity: 1; transition: opacity .8s var(--ease-soft) .3s; }
+.finale__stage { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.finale__photo img { pointer-events: none; }
+
 .finale__foot {
   position: absolute;
   z-index: 2;
