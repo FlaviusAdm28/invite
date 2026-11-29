@@ -490,6 +490,30 @@
     snapIdle = setTimeout(() => { if (!fingers && scrollY < runway() - 1) toRunway(true); }, 220);
   }, { passive: true });
 
+  // iPhone: above the runway Safari has nothing to show behind the status bar but black. So a
+  // finger pulling down at the top never drags the page into it — the pull to replay reads the
+  // finger, not the page, and the page holds — and momentum carrying the page up past the
+  // runway stops on it at once, before a strip of black shows (QA v4, B8). Only where there is
+  // a runway, and the non-passive listener only while the page rests at the top.
+  const pin = { on: false, y: null };
+  const onPinMove = (e) => {
+    if (pin.y == null || !e.cancelable || e.touches.length !== 1) return;
+    if (e.touches[0].clientY > pin.y) e.preventDefault();
+  };
+  function pinTop() {
+    const want = runway() > 0 && atTop();
+    if (want === pin.on) return;
+    pin.on = want;
+    if (want) addEventListener('touchmove', onPinMove, { passive: false });
+    else removeEventListener('touchmove', onPinMove, { passive: false });
+  }
+  addEventListener('touchstart', (e) => { pin.y = pin.on && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('scroll', () => {
+    pinTop();
+    if (!fingers && runway() > 0 && scrollY < runway() - 1 && state.phase !== 'loading') toRunway(false);
+  }, { passive: true });
+  pinTop();
+
   let touch = null;
   addEventListener('touchstart', (e) => {
     touch = e.touches.length === 1 && canArm()

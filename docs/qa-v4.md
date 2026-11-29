@@ -21,7 +21,8 @@
 
 | Ambiente | Como | Resultado |
 |---|---|---|
-| iPhone 17 Pro, simulador iOS 27.3 (Safari) | **Toques reais** (Device Hub + `simtouch`), consola remota, capturas | **20/20.** Um toque toca o vídeo **com som**; deslizar não. "Rever o vídeo" e puxar no topo tocam o vídeo inteiro com som. Depois do "Rever" as entradas voltam a tocar (D3); no fim a fotografia não se mexe (B7) |
+| iPhone 17 Pro, simulador iOS 27.3 (Safari) | **Toques reais** (Device Hub + `simtouch`), consola remota, capturas | **20/20.** Um toque toca o vídeo **com som**; deslizar não. "Rever o vídeo" e puxar no topo tocam o vídeo inteiro com som, e a página fica no lugar (B8). Depois do "Rever" as entradas voltam a tocar (D3); no fim a fotografia não se mexe (B7) |
+| iPhone, simulador | Gravador de frames na página (scroll, `innerHeight`, posições) + vídeo do ecrã, gestos reais | B8: o topo nunca desce abaixo de 62 (sem preto); no fim, com a barra a mudar, vidro e fotografia imóveis |
 | iPhone, simulador | Scroll por código, medição das faixas debaixo da pílula, pixel a pixel | B6 corrigido em todas as posições, também com "Reduzir movimento" |
 | Safari 27.2 no Mac | Janela visível, roda/trackpad/cliques reais | **15/15** |
 | Chrome no Mac | Janela visível, roda/trackpad/cliques reais | **34/34** |
@@ -56,6 +57,15 @@ A bateria antiga do simulador (scroll por código) continua 11/13: as 2 falhas s
     - a meio de um puxão para lá do fim, a imagem fica igual: não há elástico (`overscroll-behavior: none`).
   - No computador lvh = svh: nada muda.
 
+- **B8 (iPhone real, 29 nov, corrigido):** dois efeitos da página ao forçar o scroll.
+  - **Topo preto:** depois do vídeo, puxar para baixo no topo arrastava a página para o corredor de 80px (`--run`). Acima dele o Safari não tem nada para mostrar por trás do relógio a não ser preto. Um flick rápido até ao topo também lá chegava.
+    - **Correção (`main.js`):** só no iPhone e só com a página no topo, um dedo que puxa para baixo não arrasta a página. O puxar para rever lê o dedo, não a página, e continua a funcionar.
+    - O momento de um flick que passe do corredor volta logo a ele.
+    - **Medido com toques reais:** puxar curto e longo, y fica em 80. Flick até ao topo: mínimo 67, ou seja, nunca abaixo dos 62 da barra de estado, por isso não aparece preto.
+  - **Saltos no fim (medido frame a frame):** a barra do Safari encolhe ao descer e cresce ao forçar no fim. `innerHeight` passa de 754 a 714 e o fim da página muda 40px (lvh − svh). Quando a barra encolhia com a página nessa zona, o Safari puxava o scroll para trás, e o vidro e o degradê saltavam.
+    - **Correção (CSS, só iPhone ao alto):** o vidro e o degradê esperam 40px mais acima e ficam parados nesses últimos 40px, como a fotografia. O degradê ganhou uma cauda sólida para encontrar o fim da página nos dois estados.
+    - **Medido:** em 785 frames na zona final, com a barra a passar por 754, 730, 717 e 714, o vidro ficou sempre em 463 e a fotografia em −80. Capturas com a barra grande e pequena: imagem igual, só muda a pílula.
+
 ## Decisões
 
 - **D1 (aceite):** no computador, em janelas baixas (1366×633) e no telemóvel deitado, o vidro tapa o casal até ao peito. Fica assim: os convidados abrem sobretudo no telemóvel ao alto.
@@ -67,8 +77,8 @@ A bateria antiga do simulador (scroll por código) continua 11/13: as 2 falhas s
 
 ## Por fazer
 
-- **No iPhone real:** confirmar o B6 (as faixas debaixo da pílula, o chão escuro no fim), o B7 (vaivém no fim), o D3, o som com um toque, a ilha e a pílula.
-- **Xiaomi:** repetir a bateria depois do B7 e do D3 (a 29 nov o telemóvel bloqueou a meio). No Android a paragem do fim também ficou mais longa (lvh − svh = a barra de endereço).
+- **No iPhone real:** confirmar o B6 (as faixas debaixo da pílula, o chão escuro no fim), o B7 (vaivém no fim), o B8 (puxar no topo, forçar no fim com a barra a mudar), o D3, o som com um toque, a ilha e a pílula.
+- **Xiaomi:** repetir a bateria depois do B7 e do D3 (a 29 nov o telemóvel bloqueou a meio). No Android a paragem do fim também ficou mais longa (lvh − svh = a barra de endereço). O B8 não muda nada no Android (só iPhone).
 
 ## Ferramentas de teste (fora do projeto)
 

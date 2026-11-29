@@ -967,6 +967,32 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
       from { transform: translateY(0); }
       to { transform: translateY(calc(140lvh + var(--bleed) + (100lvh - 100svh))); }
     }
+
+    /* iPhone: Safari's bar shrinks and grows at the foot of the page, and the page's end moves
+       with it by lvh − svh (40px); a bar shrinking there made Safari pull the scroll back, and
+       the glass and the floor jumped (B8, measured under real fingers). So they wait lvh − svh
+       higher and are held through that last stretch, as the photograph is: whatever the bar
+       does there, nothing on screen moves. The floor gets a solid tail of the same length, so
+       it meets the page's end in either state. */
+    @media not all and (min-aspect-ratio: 4/5) {
+      html.ios-bleed .finale__glass {
+        bottom: calc(var(--safe-b) + clamp(14px, 3svh, 28px) + (100lvh - 100svh));
+      }
+      html.ios-bleed .finale::after {
+        height: calc(clamp(140px, 24svh, 220px) + (100lvh - 100svh));
+        background: linear-gradient(to bottom, rgba(20, 18, 16, 0), rgba(20, 18, 16, .5) calc((100% - (100lvh - 100svh)) / 2), var(--charcoal) calc(100% - (100lvh - 100svh)));
+      }
+      html.ios-bleed .finale__glass,
+      html.ios-bleed .finale::after {
+        animation: finale-last linear both;
+        animation-timeline: --finale;
+        animation-range: contain calc(140lvh + var(--bleed)) contain calc(140lvh + var(--bleed) + (100lvh - 100svh));
+      }
+      @keyframes finale-last {
+        from { transform: translateY(0); }
+        to { transform: translateY(calc(100lvh - 100svh)); }
+      }
+    }
   }
 }
 
