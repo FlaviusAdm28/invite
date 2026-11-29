@@ -702,7 +702,7 @@
     const r = sheet.getBoundingClientRect();
     // in the held passage the linen is there only once the photograph has drawn back
     const lit = !root.classList.contains('pinned')
-      || -passage.getBoundingClientRect().top > (passage.offsetHeight - sheet.offsetHeight) * 0.76;
+      || -passage.getBoundingClientRect().top > (passage.offsetHeight - sheet.offsetHeight) * 0.64;
     const want = lit && r.top <= 1 && r.bottom > 1 ? '#f2ede4' : '#141210';
     if (themeMeta.content !== want) themeMeta.content = want;
   };

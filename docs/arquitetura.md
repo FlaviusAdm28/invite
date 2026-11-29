@@ -20,7 +20,7 @@ A linha ao lado do "Desliza" mexe sempre, depois do primeiro vídeo.
 `main.js` põe `pinned` quando o browser suporta animações ligadas ao scroll e não há "Reduzir movimento".
 
 - **Como ficam presas:** `position: sticky`. Uma transformação ligada ao scroll chegava um fotograma atrasada e a cena saltava 27 a 39px num flick (medido em vídeo, 29/11). O `sticky` só não servia no iPhone enquanto era o documento a deslizar.
-- **Passagem 2 → 3:** dura `--hold` (195 × `--lv`). `measureFrame()` mede a moldura final e entrega-a aos keyframes (`--x* --y* --k` e o recorte `--t* --r* --b* --l*`); `shot-move` desloca e recorta a própria fotografia, `shot-back` leva atrás dela o escuro de onde nasce, e `shot-light` ilumina. Recortar o pai e mover a imagem em separado mostrava um fio preto.
+- **Passagem 2 → 3:** dura `--hold` (255 × `--lv`): 21 parados nas frases, a fotografia até 165, e 90 parados no "Guardem esta data", para um gesto cair lá e não passar à frente. `measureFrame()` mede a moldura final e entrega-a aos keyframes (`--x* --y* --k` e o recorte `--t* --r* --b* --l*`); `shot-move` desloca e recorta a própria fotografia, `shot-back` leva atrás dela o escuro de onde nasce, e `shot-light` ilumina. Recortar o pai e mover a imagem em separado mostrava um fio preto.
 - **Entradas por sinal:** os textos que já estão no ecrã antes do seu momento esperam por um elemento invisível mais abaixo (`data-cued` → `#cue-invite`, `#cue-finale`).
 - **Recomeço:** ver o vídeo outra vez repõe as entradas (`armReveals`); um sobe-e-desce normal não.
 - **Fim:** `.finale` é `--slack` mais alta do que a página e `.pinned .scroller` corta esse excesso, para a fotografia não se soltar com a barra do browser à vista.

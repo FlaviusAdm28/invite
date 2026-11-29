@@ -768,7 +768,10 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
 .passage__cue, .finale__cue { display: none; }
 
 .pinned .passage {
-  --hold: calc(195 * var(--lv));
+  /* The stretch, in hundredths of a screen: 21 at rest on the phrases; the photograph comes out
+     of the dark, takes the light and draws back (to 165); then 90 at rest on the save the date,
+     so that a plain stroke (88) lands on it and not past it: it is the screen with the date. */
+  --hold: calc(255 * var(--lv));
   height: calc(100 * var(--lv) + var(--run) + var(--bleed) + var(--hold));
   view-timeline: --passage block;
 }
@@ -778,7 +781,7 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   height: calc(100 * var(--lv) + var(--run) + var(--bleed));
 }
 .pinned :is(.passage__cue, .finale__cue) { display: block; position: absolute; left: 0; bottom: 0; width: 1px; pointer-events: none; }
-.pinned .passage__cue { top: calc(var(--run) + 96 * var(--sv) + var(--hold) * .74); }
+.pinned .passage__cue { top: calc(var(--run) + 96 * var(--sv) + 159 * var(--lv)); }
 
 .intertitle {
   position: relative;
@@ -800,7 +803,7 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   pointer-events: none;
   animation: words-leave var(--ease-soft) both;
   animation-timeline: --passage;
-  animation-range: contain calc(var(--hold) * .28) contain calc(var(--hold) * .4);
+  animation-range: contain calc(70 * var(--lv)) contain calc(93 * var(--lv));
 }
 @keyframes words-leave { to { opacity: 0; transform: translateY(calc(-5 * var(--sv))); } }
 
@@ -906,7 +909,7 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   transform-origin: 0 0;
   animation: shot-back var(--ease-soft) both;
   animation-timeline: --passage;
-  animation-range: contain calc(var(--hold) * .53) contain calc(var(--hold) * .77);
+  animation-range: contain calc(118 * var(--lv)) contain calc(165 * var(--lv));
 }
 /* The crop is the picture's own, in its own measures, so crop and move cannot part. */
 @keyframes shot-back {
@@ -925,7 +928,7 @@ html.is-gated .cue { position: absolute; right: 0; bottom: 0; opacity: 0; visibi
   transition: none;
   animation: shot-light linear both, shot-move var(--ease-soft) both;
   animation-timeline: --passage, --passage;
-  animation-range: contain calc(var(--hold) * .03) contain calc(var(--hold) * .5), contain calc(var(--hold) * .53) contain calc(var(--hold) * .77);
+  animation-range: contain calc(21 * var(--lv)) contain calc(112 * var(--lv)), contain calc(118 * var(--lv)) contain calc(165 * var(--lv));
 }
 @keyframes shot-light { 0% { opacity: 0; } 45%, 74% { opacity: .24; } 100% { opacity: 1; } }
 @keyframes shot-move {
