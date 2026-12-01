@@ -192,7 +192,7 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
   - **Escondido no fim:** manter o dedo na fotografia mostra quantas semanas faltam.
 - **Publicado (29/11):** push da `v4` e da `master`, feito pelo Flávio com a FlaviusAdm28, até `583e27b`.
 
-- **Cenas até ao "Guardem esta data", scroll para o fim (30/11):** decisão do Flávio, para ninguém ter de adivinhar onde parar. O protótipo saltava porque guardava o segundo gesto e acelerava 2,6× (as frases ficavam 0 ms paradas), e recuava tocando a cena ao contrário a 1,7–2,2×. Motor reescrito (ver `arquitetura.md`). `?scroll` abre a versão anterior. **Por confirmar no iPhone real:** os tempos e o gesto de recuar.
+- **Cenas até ao "Guardem esta data", scroll para o fim (30/11):** decisão do Flávio, para ninguém ter de adivinhar onde parar. O protótipo saltava porque guardava o segundo gesto e acelerava 2,6× (as frases ficavam 0 ms paradas), e recuava tocando a cena ao contrário a 1,7–2,2×. Motor reescrito (ver `arquitetura.md`). `?scroll` abre a versão anterior. **Substituído a 1/12.**
 
 - **Tudo em cenas (1/12):** decisões do Flávio: 3 → 4 também é cena; recuar é o espelho da ida e responde logo; tempos mais curtos (frases 2,1s, "Guardem esta data" 2,5s, voltar 1,3 a 1,6s); puxar na capa já não toca o vídeo, o "Rever" pisca como o "Saltar" (a versão presa ao dedo foi rejeitada); no fim, "Rever o vídeo" funde-se direto no vídeo. **Bugs corrigidos:** deslizar logo depois de "Saltar" tocava a cena escondida pelo vídeo; a folha clara via-se no topo do último ecrã (iPhone); deitado, a última frase ficava cortada. **Validado pelo Flávio a 1/12.**
 
@@ -200,7 +200,7 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
 
 ## Retomar aqui
 
-**Estado a 1/12/2026:** a `v4` e a `master` são iguais. Tudo em cenas, validado pelo Flávio no telemóvel (cenas, recuos, "Saltar", topo do último ecrã, "Rever").
+**Estado a 1/12/2026:** a `v4` e a `master` estão no GitHub, iguais, em `0506328`. O que vier depois é só documentação. Tudo em cenas, validado pelo Flávio no telemóvel. Testes e bugs: [`qa-v5.md`](qa-v5.md). Nada ficou a correr no Mac.
 
 1. `npm start` e abrir `http://<IP do Mac>:5173` no iPhone (Safari).
 2. Para gravar um problema: `npm run gravador` (o endereço, com a chave, aparece no terminal; a chave muda a cada arranque).
@@ -212,7 +212,7 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
 
 ### Por testar
 - Safari do Mac e Chrome em janela visível, com rato e trackpad reais.
-- Um congelamento da capa no primeiro arranque a frio, visto uma vez no simulador com o Mac muito carregado, antes das cenas novas: causa por isolar, não voltou.
+- O que mais falta está no fim de [`qa-v5.md`](qa-v5.md).
 
 ### Ideias por decidir
 1. **Sinal para continuar** nos ecrãs 2 e 3 (discreto, após 3 ou 4s parado): avaliar no telemóvel se ainda falta.
@@ -220,7 +220,7 @@ Os testes e os pormenores estão em [`qa-v3.md`](qa-v3.md).
 3. **Um toque avançar** nas frases, para quem não desliza.
 
 ### Por decidir
-- **Tirar a versão só de scroll** (`?scroll`), se as cenas ficarem.
+- **Tirar a versão só de scroll** (`?scroll`): as cenas ficaram.
 - **A nota "em breve":** sai quando houver local e horário (`.details`, em `index.html`); as semanas vivem no lugar dela.
 - **Histórico público:** o IP local e o nome da outra conta estão em versões antigas dos documentos.
 - **Melhorias 3, 4 e 7** de `qa-v3.md`.
