@@ -37,7 +37,6 @@
   const date = hero.querySelector('.date');
   const hit = hero.querySelector('.hit');
   const replayBtn = hero.querySelector('.replay');
-  const pull = hero.querySelector('.pull');
   const reel = hero.querySelector('.reel');
   const skipBtn = hero.querySelector('.skip');
   const soundBtn = hero.querySelector('.sound');
@@ -49,23 +48,12 @@
   const framedMq = matchMedia('(min-aspect-ratio: 4/5)');
   const coarseMq = matchMedia('(hover: none) and (pointer: coarse)');
 
-  const PULL_TOUCH = 130; // px of downward drag at the very top
-  const PULL_WHEEL = 340; // accumulated upward wheel delta at the very top
-  // A finger's pull: the page at rest at the top, and no finger on it, for this long. With less,
-  // a fast return to the top in several flicks ended as a pull, and the film (iPhone, 29 Nov).
-  const TOP_DWELL = 1200; // ms
-  // A wheel or trackpad pull needs a real pause: a fast return to the top with a few strokes
-  // (and a trackpad's momentum, still arriving after the page has stopped at the top) would
-  // otherwise count its last stroke as a pull and play the film with sound (QA v4, B5). So a
-  // pull counts only after two seconds with no scrolling at all, at the top. One second was
-  // not enough: real trackpad flicks about a second apart, still going up past the top, played
-  // the film (visible Chrome, real macOS input). A deliberate pull comes from a page at rest.
-  const WHEEL_DWELL = 2000;
-  const COOLDOWN = 1200; // ms after a run before a replay can be triggered
+  const COOLDOWN = 1200; // ms after a run before the film can be asked for again
 
   const REEL_LEAD = 1.1; // s before the end the film dissolves into the cover (its music has faded by then)
   const REEL_STALL = 12000; // ms: a film that never starts gives way to the cover
   const REEL_OUT = 1700; // ms the dissolve back to the cover takes (matches the CSS)
+  const REEL_CUT = 600; // …when it is skipped
 
   const state = {
     phase: 'loading',
@@ -73,6 +61,7 @@
     interacted: false,
     run: 0,
     endedAt: 0,
+    landsAt: 0, // when the cover is back whole, after a film: no scene starts before it
     plays: 0, // the first play is the short cut, every replay the full film
     watched: false,
     unlocked: false, // the film has played with sound once: replays need no fresh gesture
@@ -90,16 +79,21 @@
   // stays parked --run px down (styles.css). Everything below asks here, never the window.
   const scroller = document.querySelector('.scroller');
   const inner = () => !!scroller && document.documentElement.classList.contains('ios-bleed') && !framedMq.matches;
-  let cenas = null; // the scenes (src/cenas.js), when they drive the page instead of the scroll
-  const scrolled = () => (cenas ? cenas.stop * 1e4 + (cenas.moving ? 1e3 : 0) : inner() ? scroller.scrollTop : scrollY);
+  // With the scenes (src/cenas.js) it is always .scroller, and it never moves.
+  let cenas = null;
+  let onward = () => {}; // …and this asks for the next one
+  const boxed = () => !!cenas || inner();
+  const along = () => (boxed() ? scroller.scrollTop : scrollY);
+  const scrolled = () => (cenas ? cenas.stop * 1e4 + (cenas.moving ? 1e3 : 0) : 0) + along();
   function scrollPage(top, smooth) {
-    if (cenas) { cenas.jump(top === 0 ? 0 : 1); return; }
-    (inner() ? scroller : window).scrollTo({ top, left: 0, behavior: smooth ? 'smooth' : 'instant' });
+    (boxed() ? scroller : window).scrollTo({ top, left: 0, behavior: smooth ? 'smooth' : 'instant' });
+    if (cenas && top === 0) cenas.jump(0);
   }
   const onScroll = (fn) => addEventListener('scroll', fn, { passive: true, capture: true }); // (the scroller's do not bubble)
   function park() {
-    if (!inner()) return;
-    const run = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--run')) || 0;
+    const parked = document.documentElement.classList.contains('ios-bleed') && document.documentElement.classList.contains('cenas');
+    if (!inner() && !parked) return; // (with the scenes, in landscape too)
+    const run = parked ? 80 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--run')) || 0;
     if (Math.abs(scrollY - run) > 1) scrollTo({ top: run, left: 0, behavior: 'instant' });
   }
 
@@ -161,14 +155,17 @@
     });
   }
 
-  function settle() {
+  function settle(skipped = false) {
     if (state.phase === 'settled') return;
     const wasFilm = state.phase === 'film';
+    hero.toggleAttribute('data-cut', wasFilm && skipped);
+    showFilm(true);
     freeze(() => setPhase('settled'));
     state.endedAt = now();
     hero.dataset.cta = 'on';
     if (wasFilm) {
-      stopReel();
+      state.landsAt = now() + (skipped ? REEL_CUT : REEL_OUT) + 150;
+      stopReel(skipped);
       state.watched = true;
       hero.dataset.watched = 'yes';
       // The film has been seen (or skipped): scrolling may now take the visitor on.
@@ -297,6 +294,7 @@
   function playFilm() {
     const src = state.plays === 0 ? reel.dataset.short : reel.dataset.long;
     press = null;
+    hero.removeAttribute('data-cut');
     freeze(() => { setColour(false); setPhase('film'); });
     armReveals(); // the film starts the visit over: the screens below will arrive again
     const run = state.run;
@@ -332,20 +330,25 @@
     wait(REEL_STALL, run).then(() => { if (hero.dataset.reel === 'wait') settle(); }).catch(() => {});
   }
 
-  function stopReel() {
+  function stopReel(skipped) {
     hero.dataset.reel = 'off';
-    const token = reelToken;
-    if (canFade) fadeVolume(0, REEL_OUT * 0.8);
+    const token = reelToken, out = skipped ? REEL_CUT : REEL_OUT;
+    if (canFade) fadeVolume(0, out * 0.8);
     else if (reel.currentTime < reel.duration - REEL_LEAD - 0.2) reel.muted = true; // skipped: cut the sound
     setTimeout(() => {
       if (token !== reelToken) return;
       pauseReel();
-      // Get the full film ready for "Rever" without downloading all of it yet.
-      if (reel.getAttribute('src') !== reel.dataset.long) {
-        reel.preload = 'metadata';
-        reel.src = reel.dataset.long;
-      }
-    }, REEL_OUT);
+      setTimeout(swap, 1000);
+    }, out);
+    // Get the full film ready for "Rever" without downloading all of it yet, and not in the
+    // middle of a scene.
+    function swap() {
+      if (token !== reelToken) return;
+      if (cenas && cenas.moving) { setTimeout(swap, 1000); return; }
+      if (reel.getAttribute('src') === reel.dataset.long) return;
+      reel.preload = 'metadata';
+      reel.src = reel.dataset.long;
+    }
   }
 
   // The film was asked for but the browser would not let it start with sound:
@@ -355,6 +358,7 @@
     cancelAnimationFrame(fadeRaf);
     freeze(() => setPhase('settled'));
     delete hero.dataset.reel;
+    showFilm(true);
     pauseReel();
     state.plays = Math.max(0, state.plays - 1); // the short cut is still to come
     state.endedAt = 0;
@@ -367,6 +371,7 @@
   reel.addEventListener('playing', () => {
     if (state.phase !== 'film' || hero.dataset.reel !== 'wait') return;
     hero.dataset.reel = 'on';
+    showFilm();
     if (!reel.muted) state.unlocked = true;
     if (!reel.muted && reel.volume < 1) fadeVolume(1, 700);
     watchEnd(reelToken);
@@ -396,13 +401,39 @@
     setSound(on);
     if (on && canFade) reel.volume = 1;
   });
-  skipBtn.addEventListener('click', () => { if (state.phase === 'film') settle(); });
+  skipBtn.addEventListener('click', () => { if (state.phase === 'film') settle(true); });
+
+  // "Rever o vídeo", at the end: the film dissolves in over the last photograph, without the cover
+  // in between. It is asked for inside the tap, and comes up (hero[data-direct]: film, no cover)
+  // once its frames are really moving; if it takes long, the dark and "Saltar" come up instead;
+  // if it cannot play, the cover.
+  const DIRECT = 1100; // ms the dissolve takes
+  const DIRECT_WAIT = 2500;
+  let direct = 0;
+  function showFilm(failed = false) {
+    if (failed) hero.removeAttribute('data-direct');
+    if (!direct) return;
+    clearTimeout(direct);
+    direct = 0;
+    cenas.dissolve(DIRECT);
+  }
+  function filmFromEnd() {
+    state.endedAt = 0;
+    hero.setAttribute('data-direct', '');
+    direct = setTimeout(showFilm, DIRECT_WAIT);
+    replay();
+    if (state.phase === 'film') return true;
+    clearTimeout(direct);
+    direct = 0;
+    hero.removeAttribute('data-direct');
+    return false;
+  }
 
   // ───────── interaction ─────────
 
   function replay() {
     if (state.phase !== 'settled' || now() - state.endedAt < COOLDOWN) return;
-    if (!soundAllowed()) { askForTap(); return; } // a pull or a wheel: ask for a tap
+    if (!soundAllowed()) { askForTap(); return; }
     gate.triggered = true; // asked for directly: the first scroll no longer needs to
     playFilm();
   }
@@ -415,14 +446,19 @@
   const PRESS_SLOP = 14; // px of movement that turns a press into a gesture
   let press = null;
 
-  function holdColour(id, x, y) {
+  const PRESS_WAIT = 140; // ms: a finger that is only starting a swipe does not flash the colour
+  function holdColour(id, x, y, wait = 0) {
     if (state.phase !== 'settled' || filmFirst()) return;
-    press = { id, x, y };
-    setColour(true);
-    if (!state.interacted) {
-      state.interacted = true;
-      hero.dataset.hint = 'done';
-    }
+    const held = press = { id, x, y };
+    const show = () => {
+      if (press !== held) return;
+      setColour(true);
+      if (!state.interacted) {
+        state.interacted = true;
+        hero.dataset.hint = 'done';
+      }
+    };
+    if (wait) setTimeout(show, wait); else show();
   }
 
   function releaseColour(id) {
@@ -433,10 +469,10 @@
 
   hit.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    holdColour(e.pointerId, e.clientX, e.clientY);
+    holdColour(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch' ? PRESS_WAIT : 0);
   });
   hit.addEventListener('pointermove', (e) => {
-    // Scrolling or pulling to replay is not a press.
+    // Scrolling is not a press.
     if (press && e.pointerId === press.id
       && Math.hypot(e.clientX - press.x, e.clientY - press.y) > PRESS_SLOP) releaseColour(e.pointerId);
   });
@@ -465,29 +501,8 @@
     if (state.phase === 'settled') { state.endedAt = 0; replay(); }
   });
 
-  // Deliberate pull at the top of the page. Normal scrolling is never captured:
-  // listeners are passive and only gestures that *start* while the page has
-  // been resting at the top count — momentum from scrolling back up does not.
   // "At the top" allows for a stray fraction of a pixel (Chrome on Android leaves one).
   const atTop = () => scrolled() < 2;
-  let topSince = atTop() ? now() : Infinity;
-  onScroll(() => {
-    if (atTop()) { if (topSince === Infinity) topSince = now(); }
-    else topSince = Infinity;
-  });
-
-  const canArm = (dwell = TOP_DWELL) => !cenas && state.phase === 'settled' && atTop()
-    && now() - topSince > dwell && now() - state.endedAt > COOLDOWN;
-
-  function showPull(p) {
-    if (p > 0.06) {
-      hero.classList.add('is-pulling');
-      pull.style.transform = `scaleX(${Math.min(p, 1)})`;
-    } else {
-      hero.classList.remove('is-pulling');
-      pull.style.transform = '';
-    }
-  }
 
   // iPhone: a tap on the clock sends the document, not the scroller, to its top. It is parked
   // again once it rests, never against a finger or momentum, and the page goes up in its place.
@@ -500,60 +515,15 @@
   function parkSoon(tries) {
     clearTimeout(parkIdle);
     parkIdle = setTimeout(() => {
-      if (!inner() || fingers) return;
+      if (!boxed() || fingers) return;
       const toTop = scrollY < 2 && state.phase === 'settled' && !gate.closed;
       park();
       if (toTop && !cenas && !atTop()) scrollPage(0, !reduceMq.matches);
       if (tries > 1) parkSoon(tries - 1);
     }, 900);
   }
-  onScroll((e) => { if (inner() && e.target !== scroller) parkSoon(2); });
-  addEventListener('touchend', () => { if (inner()) parkSoon(1); }, { passive: true });
-
-  let touch = null;
-  let liftedAt = -Infinity; // when the last finger left the screen
-  ['touchend', 'touchcancel'].forEach((type) => addEventListener(type, () => { liftedAt = now(); }, { passive: true }));
-  addEventListener('touchstart', (e) => {
-    touch = e.touches.length === 1 && canArm()
-      && now() - liftedAt > TOP_DWELL
-      ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0 }
-      : null;
-  }, { passive: true });
-  addEventListener('touchmove', (e) => {
-    if (!touch) return;
-    const dx = e.touches[0].clientX - touch.x;
-    touch.dy = e.touches[0].clientY - touch.y;
-    if (touch.dy < -10 || Math.abs(dx) > Math.abs(touch.dy) + 12 || !atTop()) {
-      touch = null; showPull(0); return;
-    }
-    showPull(touch.dy / PULL_TOUCH);
-  }, { passive: true });
-  const endTouch = () => {
-    if (touch && touch.dy >= PULL_TOUCH) replay();
-    touch = null;
-    showPull(0);
-  };
-  addEventListener('touchend', endTouch, { passive: true });
-  addEventListener('touchcancel', () => { touch = null; showPull(0); }, { passive: true });
-
-  let wheel = { acc: 0, last: 0, armed: false, idle: 0 };
-  addEventListener('wheel', (e) => {
-    const t = now();
-    if (t - wheel.last > 240) wheel = { acc: 0, last: t, armed: canArm(WHEEL_DWELL) && t - wheel.last > WHEEL_DWELL, idle: 0 };
-    wheel.last = t;
-    clearTimeout(wheel.idle);
-    if (!wheel.armed) return;
-    if (e.deltaY > 0) { wheel.armed = false; showPull(0); return; }
-    wheel.acc -= e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-    if (wheel.acc >= PULL_WHEEL) {
-      wheel.armed = false;
-      showPull(0);
-      replay();
-      return;
-    }
-    showPull(wheel.acc / PULL_WHEEL);
-    wheel.idle = setTimeout(() => showPull(0), 260);
-  }, { passive: true });
+  onScroll((e) => { if (boxed() && e.target !== scroller) parkSoon(2); });
+  addEventListener('touchend', () => { if (boxed()) parkSoon(1); }, { passive: true });
 
   // ───────── first-scroll gate ─────────
   //
@@ -630,6 +600,13 @@
     nudge(skipBtn);
   }
 
+  let replayNudged = 0;
+  function nudgeReplay() {
+    if (state.phase !== 'settled' || now() - replayNudged < 1200) return;
+    replayNudged = now();
+    nudge(replayBtn);
+  }
+
   function onGateWheel(e) {
     e.preventDefault();
     if (gate.closed) {
@@ -672,18 +649,23 @@
     if (state.phase === 'intro' || state.phase === 'film') settle();
     openGate();
     removeGate();
-    if (cenas) { cenas.go(1); return; }
+    if (cenas) { onward(); return; }
     scrollPage(document.getElementById('memorias').offsetTop, !reduceMq.matches); // (scrollIntoView would move the parked document too)
   });
 
-  // "Rever o vídeo", in the glass at the end: a cut back to the cover, and the full film
-  // starts inside this same tap — the only way a browser lets it start with sound.
+  // "Rever o vídeo", at the end: the full film starts inside this same tap — the only way a
+  // browser lets it start with sound.
   const finaleReplay = document.querySelector('.finale__replay');
   if (finaleReplay) {
     finaleReplay.hidden = false;
     finaleReplay.addEventListener('click', () => {
-      scrollPage(0);
+      if (state.phase === 'film') return; // asked for already
       if (state.phase !== 'settled') settle();
+      if (cenas) {
+        nudge(finaleReplay, 'is-calling');
+        if (filmFromEnd()) return;
+      }
+      scrollPage(0);
       state.endedAt = 0;
       replay();
     });
@@ -714,7 +696,7 @@
     end.addEventListener('pointerdown', (e) => {
       letGo();
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button')) return;
-      if (!end.querySelector('.finale__words').classList.contains('is-in')) return;
+      if (cenas ? cenas.stop < cenas.last || cenas.moving : !end.querySelector('.finale__words').classList.contains('is-in')) return;
       const text = weeksLeft();
       if (!text) return;
       held = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => { weeksText.textContent = text; end.classList.add('is-held'); }, HOLD) };
@@ -736,10 +718,9 @@
   let themeRaf = 0;
   const followTheme = () => {
     themeRaf = 0;
-    if (cenas) return;
     const r = sheet.getBoundingClientRect();
     // in the held passage the linen is there only once the photograph has drawn back
-    const lit = !root.classList.contains('pinned')
+    const lit = cenas ? cenas.stop === 2 : !root.classList.contains('pinned')
       || -passage.getBoundingClientRect().top > (passage.offsetHeight - sheet.offsetHeight) * 0.64;
     const want = lit && r.top <= 1 && r.bottom > 1 ? '#f2ede4' : '#141210';
     if (themeMeta.content !== want) themeMeta.content = want;
@@ -856,7 +837,7 @@
   // ───────── reveal on scroll ─────────
   //
   // Each block plays its entrance once per pass: scrolling up and down does not replay it.
-  // Watching the film again ("Rever", a pull at the top) starts the visit over, so on the way
+  // Watching the film again ("Rever") starts the visit over, so on the way
   // down the screens arrive again as they did the first time (armReveals, from playFilm; the
   // page is at the top then, the blocks out of sight while they reset).
 
@@ -875,8 +856,8 @@
     }
   }, { rootMargin: '0px 0px -4% 0px' }); // as soon as a block shows: no empty frames while it arrives
   function armReveals(all) {
-    if (cenas) return; // the scenes carry every entrance
     reveals.forEach((el) => {
+      if (cenas) return; // the scenes carry theirs
       const r = el.getBoundingClientRect();
       if (!all && r.bottom > 0 && r.top < innerHeight) return; // in sight: never undone before the eye
       el.classList.remove('is-in');
@@ -920,7 +901,8 @@
     if (cenas) cenas.rebuild();
   }
   function pinPassage() {
-    const scenes = !!window.Cenas && !!sheet && !reduceMq.matches && /[?&]cenas\b/.test(location.search);
+    // (?scroll: the invitation as it was, scrolled all the way, to compare)
+    const scenes = !!window.Cenas && !!sheet && !reduceMq.matches && CSS.supports('height: 1dvh') && !/[?&]scroll\b/.test(location.search);
     root.classList.toggle('cenas', scenes);
     root.classList.toggle('pinned', !!sheet && !reduceMq.matches && (scenes || CSS.supports('animation-timeline: view()')));
     measureFrame();
@@ -929,68 +911,110 @@
   addEventListener('resize', measureFrame);
   if (document.fonts) document.fonts.ready.then(measureFrame);
   addEventListener('load', measureFrame);
-  reduceMq.addEventListener?.('change', () => { pinPassage(); revealIo.disconnect(); armReveals(true); });
+  reduceMq.addEventListener?.('change', () => { if (cenas || root.classList.contains('cenas')) { location.reload(); return; } pinPassage(); revealIo.disconnect(); armReveals(true); });
   armReveals(true);
 
-  // ───────── scenes (prototype, ?cenas) ─────────
+  // ───────── scenes ─────────
   //
-  // One gesture, one scene (src/cenas.js). A finger, a wheel, a trackpad and the keys all ask the
-  // same thing: onwards or back. Before the first film the gate has the gestures; during a film
-  // they only point at "Saltar".
+  // Four screens, three scenes (src/cenas.js): a finger, a wheel, a trackpad and the keys all ask
+  // the same thing, one gesture, one scene. The page does not scroll. Before the first film the
+  // gate has the gestures; during a film they only point at "Saltar"; while the film is still
+  // dissolving into the cover, a gesture onwards is kept for when the cover is there to be seen.
   if (root.classList.contains('cenas') && frameNow) {
     const finale = document.querySelector('.finale');
-    reveals.forEach((el) => el.classList.add('is-in'));
-    const tint = (i) => { if (themeMeta) themeMeta.content = i === 2 ? '#f2ede4' : '#141210'; };
-    const focusable = (i) => { hero.inert = i !== 0; passage.inert = i !== 1 && i !== 2; finale.inert = i !== 3; };
+    const SWIPE = 28; // px of a finger
+    const STROKE = 40; // px of a wheel
+
+    const photos = [passage, finale].map((el) => el.querySelector('img'));
+    [passage, finale].forEach((el) => {
+      el.querySelectorAll('[data-reveal]').forEach((r) => r.classList.add('is-in'));
+      el.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decode?.().catch(() => {}); });
+    });
+    const soon = (img) => (img && img.decode ? Promise.race([img.decode().catch(() => {}), timeout(500)]) : Promise.resolve());
+
+    // what can be reached: the screen it is on
+    const reach = (i) => {
+      hero.inert = i !== 0;
+      passage.inert = i !== 1 && i !== 2;
+      finale.inert = i !== 3;
+    };
+    const ios = root.classList.contains('ios-bleed');
     cenas = window.Cenas.create({
       hero, passage, finale,
       frame: () => frameNow,
-      onStop: (i) => { tint(i); focusable(i); motion.visible = i === 0; kickMotion(); },
-      onLeave: (from, to) => { if (from === 0) releaseColour(); if (to !== 2) tint(to); },
+      ready: (i) => (i >= 2 ? soon(photos[i - 2]) : Promise.resolve()),
+      onLeave: (from, to) => {
+        scroller.scrollTop = 0;
+        if (from === 0) releaseColour();
+        reach(to);
+        motion.visible = to === 0;
+        kickMotion();
+        // The bars' colour changes under the dark, or with the linen at rest; never as it moves
+        // (the change cost Safari 90 ms).
+        if (from === 2 && to === 1 && themeMeta && !ios) setTimeout(() => { if (cenas.stop < 2) themeMeta.content = '#141210'; }, 900);
+      },
+      onArrive: (i) => {
+        if (i === 0 && hero.dataset.reel !== 'wait') hero.removeAttribute('data-direct');
+        if (themeMeta && !ios) followTheme();
+      },
     });
-    focusable(0);
-    const free = () => !gate.closed && !gate.draining && state.phase !== 'loading' && state.phase !== 'intro';
-    const ask = (d) => {
+    reach(0);
+    scroller.scrollTop = 0;
+    scroller.addEventListener('scroll', () => { if (scroller.scrollTop) scroller.scrollTop = 0; }, { passive: true }); // (find in page, a reader)
+
+    const free = () => !gate.closed && state.phase !== 'loading' && state.phase !== 'intro';
+    let kept = 0;
+    function ask(d) {
       if (!free()) return;
       if (state.phase === 'film') { nudgeSkip(); return; }
-      cenas.go(d);
-    };
-    const onStroke = window.Cenas.strokes(ask);
-    addEventListener('wheel', (e) => { if (gate.closed) return; e.preventDefault(); onStroke(e); }, nonPassive);
-
-    let f = null; // the finger: where it started, the last moves, whether it has been answered
-    addEventListener('touchstart', (e) => {
-      f = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, last: e.touches[0].clientY, at: now(), v: 0, done: false, sheet: cenas.stop === 2 && !cenas.moving } : null;
-    }, { passive: true });
-    addEventListener('touchmove', (e) => {
-      if (e.touches.length > 1 || gate.closed) return; // pinch-zoom is the browser's
-      if (e.cancelable) e.preventDefault();
-      if (!f || f.done || !free()) return;
-      const y = e.touches[0].clientY, up = f.y - y, t = now();
-      f.v = 0.6 * ((f.last - y) / Math.max(1, t - f.at)) + 0.4 * f.v;
-      f.last = y;
-      f.at = t;
-      if (Math.abs(e.touches[0].clientX - f.x) > Math.abs(up) + 12) return;
-      if (f.sheet && state.phase === 'settled' && (up > 0 || f.lifted)) {
-        if (up > 6 || f.lifted) { f.lifted = true; if (!cenas.pull(up - 6, scroller.clientHeight)) f.done = true; }
+      clearTimeout(kept);
+      const left = state.landsAt - now();
+      if (cenas.stop === 0 && left > 0) { // the cover is not back yet
+        if (d > 0) kept = setTimeout(() => { if (free() && state.phase === 'settled' && cenas.stop === 0) cenas.go(1); }, left);
         return;
       }
-      if (Math.abs(up) > 22) { f.done = true; ask(Math.sign(up)); }
+      // back, on the cover: there is nothing before it but the film, so "Rever" answers as "Saltar"
+      // does during one (it never plays it: with sound, that is for a tap)
+      if (d < 0 && cenas.stop === 0 && !cenas.moving) { nudgeReplay(); return; }
+      cenas.go(d);
+    }
+    onward = () => ask(1);
+
+    // Zoomed in (two fingers), one finger is for looking around: nothing is taken from the browser.
+    const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.02;
+    window.visualViewport?.addEventListener('resize', () => root.classList.toggle('is-zoomed', zoomed()));
+
+    addEventListener('wheel', window.Cenas.strokes((e, s) => {
+      if (gate.closed || gate.draining || e.ctrlKey || zoomed()) return; // (ctrl: zoom; the gate has its own)
+      e.preventDefault();
+      if (s.done || Math.abs(s.sum) < STROKE) return;
+      s.done = true;
+      ask(Math.sign(s.sum));
+    }), nonPassive);
+
+    let f = null;
+    addEventListener('touchstart', (e) => {
+      const c = e.touches[0];
+      f = e.touches.length === 1 && !zoomed() ? { x: c.clientX, y: c.clientY, done: false } : null;
+    }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1 || gate.closed || zoomed()) { f = null; return; } // pinch-zoom is the browser's
+      if (e.cancelable) e.preventDefault();
+      if (!f || f.done) return;
+      const c = e.touches[0];
+      const up = f.y - c.clientY, dx = Math.abs(c.clientX - f.x);
+      if (dx > Math.abs(up) + 12) return;
+      if (Math.abs(up) > SWIPE) { f.done = true; ask(Math.sign(up)); }
     }, nonPassive);
-    const lift = () => {
-      if (f && f.lifted && !f.done) cenas.release(now() - f.at > 90 ? 0 : f.v);
-      f = null;
-    };
-    addEventListener('touchend', lift, { passive: true });
-    addEventListener('touchcancel', () => { if (f) f.v = 0; lift(); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach((type) => addEventListener(type, () => { f = null; }, { passive: true }));
 
     addEventListener('keydown', (e) => {
       if (gate.closed || e.altKey || e.ctrlKey || e.metaKey) return;
       const onControl = e.target.closest && e.target.closest('button, a');
       const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
-      if (e.key === ' ' && onControl) return;
-      if (d) { e.preventDefault(); ask(d); }
-      else if ((e.key === 'Home' || e.key === 'End') && free() && state.phase !== 'film') { e.preventDefault(); cenas.jump(e.key === 'Home' ? 0 : 3); }
+      if (!d || (e.key === ' ' && onControl)) return;
+      e.preventDefault();
+      if (!e.repeat) ask(d);
     });
     window.__cenas = cenas; // for the tests
   }
@@ -1019,20 +1043,32 @@
   addEventListener('pageshow', park);
   // Turning the phone swaps what scrolls, and every height: the page stays as far along as it
   // was. (The swap itself scrolls; what it reports is not where the visitor was.)
-  const room = () => (inner() ? scroller.scrollHeight - scroller.clientHeight : root.scrollHeight - innerHeight);
-  let along = 0;
+  const room = () => (boxed() ? scroller.scrollHeight - scroller.clientHeight : root.scrollHeight - innerHeight);
+  let part = 0;
   let turning = 0;
   let keep = 0;
   onScroll(() => {
     if (turning) return;
-    const at = room() > 0 ? scrolled() / room() : 0;
+    const at = room() > 0 ? along() / room() : 0;
     clearTimeout(keep); // only once the page has rested: the swap's scroll comes before the news of it
-    keep = setTimeout(() => { along = at; }, 250);
+    keep = setTimeout(() => { part = at; }, 250);
   });
+  // Upright again, Safari keeps a flat strip behind the clock, from when the document was at its
+  // top in the turn: the panel put on the page anew, two frames later, clears it.
+  function unstrip() {
+    if (!cenas || !inner()) return;
+    scroller.style.visibility = 'hidden';
+    scroller.style.position = 'relative';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      scroller.style.removeProperty('visibility');
+      scroller.style.removeProperty('position');
+      park();
+    }));
+  }
   framedMq.addEventListener?.('change', () => {
     clearTimeout(keep);
     clearTimeout(turning);
-    turning = setTimeout(() => { park(); measureFrame(); if (!cenas) scrollPage(along * room()); turning = setTimeout(() => { turning = 0; }, 300); }, 350);
+    turning = setTimeout(() => { park(); unstrip(); measureFrame(); if (!cenas) scrollPage(part * room()); turning = setTimeout(() => { turning = 0; }, 300); }, 350);
   });
 
   // Hold the page only on a fresh arrival at the top, never for reduced motion.

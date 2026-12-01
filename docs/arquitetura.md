@@ -1,4 +1,4 @@
-# Como o convite funciona (29 nov 2026)
+# Como o convite funciona (1 dez 2026)
 
 HTML, CSS e JavaScript sem dependências: `index.html`, `src/styles.css`, `src/main.js`, `media/web/`. Os comentários no código explicam cada regra; aqui está o mapa.
 
@@ -17,7 +17,7 @@ A linha ao lado do "Desliza" mexe sempre, depois do primeiro vídeo.
 
 **Escondido:** manter o dedo (ou o rato) na última fotografia troca a frase "em breve" por "Faltam N semanas." (`weeksLeft()`; na última semana "É esta semana.", no dia "É hoje.", depois nada). Não há dica.
 
-## As cenas presas (`html.pinned`)
+## As cenas presas (`html.pinned`, na versão de scroll)
 
 `main.js` põe `pinned` quando o browser suporta animações ligadas ao scroll e não há "Reduzir movimento".
 
@@ -46,24 +46,34 @@ Consequências:
 
 É comportamento não documentado do Safari: rever a cada versão do iOS.
 
-## Cenas (protótipo, `?cenas`)
+## As cenas (`html.cenas`, `src/cenas.js`)
 
-**Posto de lado a 29/11:** o Flávio prefere o scroll. Fica no código até decidir se sai.
+Desde 1/12: **os quatro ecrãs são cenas** (capa, frases, "Guardem esta data", fotografia da noite). Um gesto toca uma cena inteira; a página nunca desliza. `?scroll` abre a versão só de scroll, para comparar. "Reduzir movimento" e browsers sem `dvh` não têm cenas.
 
-`src/cenas.js`. Nada desliza: um gesto toca a cena seguinte ou a anterior, pelo relógio. Sem `?cenas`, o convite é o de scroll.
+- **Canais.** Cada propriedade de cada elemento é um canal de uma só cena, sempre entre 0 (primeiro fotograma) e 1 (último), com uma só animação em cima. Uma passagem leva todos os canais da cena, de onde estão, para 0 ou 1. Os tempos (ida e volta) estão em `ch(...)`.
+- **Recuar é o espelho da ida**, um pouco mais curto: o que entrou por último sai primeiro.
+- **Virar a meio responde logo**, do ponto em que cada parte está (`play`, `midway`); o que ainda não tinha começado fica quieto. Não há cortes, fundidos nem animações tocadas ao contrário.
+- **Gestos a mais:** para a frente durante uma ida não conta, exceto nos últimos 0,8s (`LATE`): fica guardado. `FREE` diz quando a cena já foi vista (1,75s, 1,8s e 1,4s).
+- **Depois do vídeo**, um gesto espera que a capa esteja inteira (`landsAt`): 0,75s se foi saltado, 1,85s se acabou. Saltar usa um fundido curto (`data-cut`). O vídeo completo só se prepara com as cenas paradas.
+- **O que saiu fica escondido** (`hide`): a capa do ecrã 2 em diante, a folha no fim. A folha sobe 106%, para levar a sombra; sem isto via-se o linho atrás do relógio do iPhone.
+- **Os valores misturam-se número a número** (`value`), em percentagens: mudar o tamanho do ecrã a meio não parte nada; só a fotografia (em píxeis) é refeita (`rebuild`).
+- **`persist()`:** o browser retira as animações acabadas que outras cobrem.
+- **Cada cena espera** pela fotografia descodificada (`ready`) e tem as camadas feitas antes (`will-change`); com o separador escondido, pára.
+- **A fotografia é sempre opaca.** O que muda é o escuro por cima (`shade`) e o linho à volta (`slab`), só com opacidade e transformações: sem recorte, sem fio preto. Ao voltar, o escuro só entra com o linho já fora do ecrã.
+- **A cor da barra do browser** só muda no escuro ou com tudo parado: a meio custava 90 ms no Safari.
+- **Zoom com dois dedos:** ampliado, um dedo serve para ver a página e não muda de cena.
+- **iPhone deitado:** o documento também fica parado a 80px; ao voltar ao alto, `unstrip()` limpa a faixa atrás do relógio.
+- **Android:** `.scroller` tem 1px a mais do que a janela. Com o tamanho exato, o Chrome toma-o pela própria página e mexe a barra.
+- **A cor da fotografia** na capa espera 0,14s pelo dedo, para um deslize não a acender.
+- **Quando houver local e horário:** o último ecrã pode precisar de scroll próprio; hoje não tem.
 
-- **Uma linha de tempo** (ms) com uma paragem por ecrã (`STOPS`); cada elemento é uma faixa (`track`). Para afinar, mexe-se nos tempos de `build()`.
-- **Um gesto, uma cena.** O mesmo para dedo, roda, trackpad e teclas. No mesmo sentido, um gesto só conta depois de a cena ter sido vista (`SOFT`); no sentido contrário, a cena volta de onde está.
-- **A folha do "Save the date"** responde ao dedo (`pull`, resistência `GIVE`), solta-se aos 12% do ecrã (`FREE`) ou com um gesto rápido, e volta a pousar se for largada antes.
-- **Na capa, nada fica aplicado** (tempo −1): as faixas não mandam no vídeo nem nos controlos.
-- **Não há puxar para rever.** "Reduzir movimento" fica com a página normal.
-- **O fundo escuro da fotografia** sai antes de ela recolher: o recorte e o movimento correm em motores diferentes e via-se um fio.
-- **Painel absoluto no iPhone, também deitado:** depois de um fixo, o Safari fica com faixas lisas.
-- **Tocar no relógio do iPhone** não muda de cena; o Safari desce a página 80px e ela recompõe-se em ~2s (não há forma de o impedir).
+## Deslizar para trás na capa
 
-## Puxar para rever (modo de scroll)
+Não há nada antes: o "Rever" pisca (`nudgeReplay`), como o "Saltar" quando se desliza com o vídeo a tocar (o mesmo `is-nudged`, o mesmo gesto de 28px, no máximo de 1,2 em 1,2s). Nunca toca o vídeo e não prende o gesto seguinte. O gesto que traz de volta à capa não conta. Só na versão de cenas.
 
-No topo, parado: dedo, 130px depois de 1,2s sem dedos; roda ou trackpad, 340px depois de 2s sem scroll. Os tempos evitam que um regresso rápido ao topo toque o vídeo com som.
+## "Rever o vídeo", no fim
+
+O vídeo arranca dentro do toque e funde-se sobre a fotografia da noite, sem passar pela capa (`filmFromEnd`, `data-direct`, `cenas.dissolve`, 1,1s). Só aparece com fotogramas a andar; se demorar mais de 2,5s, entra o escuro com "Saltar"; se não puder tocar, entra a capa.
 
 ## Gravador
 

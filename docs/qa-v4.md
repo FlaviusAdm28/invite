@@ -73,7 +73,7 @@ Três mudanças entraram depois das primeiras linhas: a linha do "Desliza" (`443
 - **D3:** ver o vídeo outra vez repõe as entradas.
 - **D7:** no fim, manter o dedo mostra quantas semanas faltam.
 - **D6:** a linha do "Desliza" mexe sempre (antes parava ao fim de três vezes).
-- **D5:** scroll em vez de cenas (o protótipo `?cenas` fica de lado).
+- **D5:** scroll em vez de cenas (29/11). **Substituída a 30/11:** cenas até ao "Guardem esta data", scroll para o fim. **A 1/12:** tudo em cenas.
 - **D4:** passagem 2A (a memória ganha imagem) e fim 3D (no céu, fotografia 335, sem o crédito; a nota fica por agora).
 
 ## Ferramentas
